@@ -1,4 +1,8 @@
 {
   "name": "@odin-blog-api/api",
-  "main": "index.js"
+  "main": "index.js",
+  "scripts": {},
+  "dependencies": {
+    "express": "^5.3.0"
+  }
 }
