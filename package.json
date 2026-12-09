@@ -1,0 +1,8 @@
+{
+  "name": "odin-blog-api",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {}
+}
