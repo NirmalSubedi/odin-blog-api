@@ -18,7 +18,8 @@ app
 
     payload.data = await db.read_users();
 
-    if (!payload.data) {
+    const are_users_missing = !payload.data;
+    if (are_users_missing) {
       payload.message = "Users not found.";
       res.status(NOT_FOUND);
     }
