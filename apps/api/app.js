@@ -157,30 +157,41 @@ app
 app
   .route("/:post_id/:comment_id")
   .put(async (req, res) => {
-    let post_comment = null;
+    const { post_id, comment_id } = req.params;
+    const { post_comment } = req.body;
+    const payload = { data: null };
     try {
-      post_comment = await db.update_post_comment({ post_comment });
+      payload.data = await db.update_post_comment({
+        post_id,
+        comment_id,
+        post_comment,
+      });
     } catch (error) {
       console.error(error);
       // TODO: handle missing post and missing comment separately by providing reason to narrow down the issue (i.e., check error message to respond appropriately)
-      post_comment = { reason: "^" };
+      payload.message = "^";
       res.status(NOT_FOUND);
     } finally {
-      res.json(post_comment);
+      res.json(payload);
     }
   })
   .delete(async (req, res) => {
-    let post_comment = null;
+    const { post_id, comment_id } = req.params;
+    const payload = { data: null };
     try {
-      post_comment = await db.delete_post_comment({ post_comment });
+      payload.data = await db.delete_post_comment({
+        post_id,
+        comment_id,
+        post_comment,
+      });
       res.status(NO_CONTENT);
     } catch (error) {
       console.error(error);
       // TODO: handle missing post and missing comment separately by providing reason to narrow down the issue (i.e., check error message to respond appropriately)
-      post_comment = { reason: "^" };
+      payload.message = "^";
       res.status(NOT_FOUND);
     } finally {
-      res.json(post_comment);
+      res.json(payload);
     }
   });
 
