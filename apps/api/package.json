@@ -4,6 +4,7 @@
   "scripts": {
     "db:init": "prisma migrate dev && prisma generate",
     "db:mig": "prisma migrate dev --name",
+    "db:rst": "prisma migrate reset -f",
     "db:gen": "prisma generate",
     "db:push": "prisma db push"
   },
