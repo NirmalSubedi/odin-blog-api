@@ -70,8 +70,8 @@ app
     } catch (error) {
       console.error(error);
 
-      const user_is_missing = error.message === "";
-      if (user_is_missing) {
+      const is_user_missing = error.message === "";
+      if (is_user_missing) {
         payload.message = "User not found.";
         res.status(NOT_FOUND);
       }
@@ -90,8 +90,8 @@ app
     } catch (error) {
       console.error(error);
 
-      const user_is_missing = error.message === "";
-      if (user_is_missing) {
+      const is_user_missing = error.message === "";
+      if (is_user_missing) {
         payload.message = "User not found.";
         res.status(NOT_FOUND);
       }
@@ -148,8 +148,8 @@ app
     } catch (error) {
       console.error(error);
 
-      const post_is_missing = error.message === "";
-      if (post_is_missing) {
+      const is_post_missing = error.message === "";
+      if (is_post_missing) {
         payload.message = "Post not found.";
         res.status(NOT_FOUND);
       }
@@ -168,8 +168,8 @@ app
     } catch (error) {
       console.error(error);
 
-      const post_is_missing = error.message === "";
-      if (post_is_missing) {
+      const is_post_missing = error.message === "";
+      if (is_post_missing) {
         payload.message = "Post not found.";
         res.status(NOT_FOUND);
       }
@@ -234,14 +234,14 @@ app
       console.error(error);
       // TODO: handle missing post and missing comment separately by providing reason to narrow down the issue (i.e., check error message to respond appropriately)
 
-      const post_is_missing = error.message === "";
-      if (post_is_missing) {
+      const is_post_missing = error.message === "";
+      if (is_post_missing) {
         payload.message = "Post not found.";
         res.status(NOT_FOUND);
       }
 
-      const comment_is_missing = error.message === "";
-      if (comment_is_missing) {
+      const is_comment_missing = error.message === "";
+      if (is_comment_missing) {
         payload.message = "Comment not found.";
         res.status(NOT_FOUND);
       }
@@ -264,14 +264,14 @@ app
       console.error(error);
       // TODO: handle missing post and missing comment separately by providing reason to narrow down the issue (i.e., check error message to respond appropriately)
 
-      const post_is_missing = error.message === "";
-      if (post_is_missing) {
+      const is_post_missing = error.message === "";
+      if (is_post_missing) {
         payload.message = "Post not found.";
         res.status(NOT_FOUND);
       }
 
-      const comment_is_missing = error.message === "";
-      if (comment_is_missing) {
+      const is_comment_missing = error.message === "";
+      if (is_comment_missing) {
         payload.message = "Comment not found.";
         res.status(NOT_FOUND);
       }
