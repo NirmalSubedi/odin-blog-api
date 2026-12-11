@@ -142,7 +142,7 @@ app
       post_comment = await db.update_post_comment({ post_comment });
     } catch (error) {
       console.error(error);
-      // TODO: handle missing post and missing comment separately by providing reason to narrow down the issue
+      // TODO: handle missing post and missing comment separately by providing reason to narrow down the issue (i.e., check error message to respond appropriately)
       post_comment = { reason: "^" };
       res.status(NOT_FOUND);
     } finally {
@@ -156,7 +156,7 @@ app
       res.status(NO_CONTENT);
     } catch (error) {
       console.error(error);
-      // TODO: handle missing post and missing comment separately by providing reason to narrow down the issue
+      // TODO: handle missing post and missing comment separately by providing reason to narrow down the issue (i.e., check error message to respond appropriately)
       post_comment = { reason: "^" };
       res.status(NOT_FOUND);
     } finally {
