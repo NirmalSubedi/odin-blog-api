@@ -1,1 +1,18 @@
 import { prisma } from "../db/prisma.js";
+
+export const read_users = async () => {};
+export const create_user = async ({ user }) => {};
+export const read_user = async ({ user_id }) => {};
+export const update_user = async ({ user_id, updated_user }) => {};
+export const delete_user = async ({ user_id }) => {};
+export const create_post = async ({ post }) => {};
+export const update_post = async ({ post_id, updated_post }) => {};
+export const delete_post = async ({ post_id }) => {};
+export const read_post_comments = async ({ post_id }) => {};
+export const create_post_comment = async ({ post_id, post_comment }) => {};
+export const update_post_comment = async ({
+  post_id,
+  comment_id,
+  updated_post_comment,
+}) => {};
+export const delete_post_comment = async ({ post_id, comment_id }) => {};
