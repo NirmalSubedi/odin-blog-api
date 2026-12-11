@@ -31,7 +31,12 @@ export const update_post = async ({ post_id, updated_post }) => {};
 
 export const delete_post = async ({ post_id }) => {};
 
-export const read_post_comments = async ({ post_id }) => {};
+export const read_post_comments = async ({ post_id }) => {
+  const result = await prisma.comments.findMany({
+    where: { post_id: Number(post_id) },
+  });
+  return result;
+};
 
 export const create_post_comment = async ({ post_id, post_comment }) => {};
 
