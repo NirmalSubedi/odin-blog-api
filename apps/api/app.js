@@ -15,15 +15,19 @@ app
   .route("/users")
   .get(async (req, res) => {
     const payload = {};
+
     payload.data = await db.read_users();
+
     if (!payload.data) {
       payload.message = "Users not found.";
       res.status(NOT_FOUND);
     }
+
     res.json(payload);
   })
   .post(async (req, res) => {
     let user = null;
+
     try {
       user = await db.create_user({ user: req.body });
       res.status(CREATED);
@@ -40,20 +44,25 @@ app
   .get(async (req, res) => {
     const { user_id } = req.params;
     const payload = {};
+
     payload.data = await db.read_user({ user_id });
+
     if (!payload.data) {
       payload.message = "User not found.";
       res.status(NOT_FOUND);
     }
+
     res.json(payload);
   })
   .put(async (req, res) => {
     const { user_id } = req.params;
     const payload = { data: null };
+
     try {
       payload.data = await db.update_user({ user_id, updated_user: req.body });
     } catch (error) {
       console.error(error);
+
       const user_is_missing = error.message === "";
       if (user_is_missing) {
         payload.message = "User not found.";
@@ -66,6 +75,7 @@ app
   .delete(async (req, res) => {
     const { user_id } = req.params;
     let user = null;
+
     try {
       await db.delete_user({ user_id });
       res.status(NO_CONTENT);
@@ -82,15 +92,19 @@ app
   .route("/posts")
   .get(async (req, res) => {
     const payload = {};
+
     payload.data = db.read_posts();
+
     if (!payload.data) {
       payload.message = "Posts not found.";
       res.status(NOT_FOUND);
     }
+
     res.json(payload);
   })
   .post(async (req, res) => {
     const post = await db.create_post({ post: req.body });
+
     res.status(CREATED).json(post);
   });
 
@@ -99,20 +113,24 @@ app
   .get(async (req, res) => {
     const { post_id } = req.params;
     const payload = {};
+
     payload.data = db.read_post({ post_id });
     if (!payload.data) {
       payload.message = "Post not found.";
       res.status(NOT_FOUND);
     }
+
     res.json(payload);
   })
   .put(async (req, res) => {
     const { post_id } = req.params;
     const payload = { data: null };
+
     try {
       payload.data = await db.update_post({ post_id, updated_post: req.body });
     } catch (error) {
       console.error(error);
+
       const post_is_missing = error.message === "";
       if (post_is_missing) {
         payload.message = "Post not found.";
@@ -125,6 +143,7 @@ app
   .delete(async (req, res) => {
     const { post_id } = req.params;
     let post = null;
+
     try {
       await db.delete_post({ post_id });
       res.status(NO_CONTENT);
@@ -142,17 +161,25 @@ app
   .get(async (req, res) => {
     const { post_id } = req.params;
     const payload = {};
+
     payload.data = await db.read_post_comments({ post_id });
+
     if (!payload.data) {
       payload.message = "Post comments not found.";
       res.status(NOT_FOUND);
     }
+
     res.json(payload);
   })
   .post(async (req, res) => {
+    const { post_id } = req.params;
     let post_comment = null;
+
     try {
-      post_comment = await db.create_post_comment({ post_comment: req.body });
+      post_comment = await db.create_post_comment({
+        post_id,
+        post_comment: req.body,
+      });
       res.status(CREATED);
     } catch (error) {
       console.error(error);
@@ -168,6 +195,7 @@ app
     const { post_id, comment_id } = req.params;
     const { post_comment } = req.body;
     const payload = { data: null };
+
     try {
       payload.data = await db.update_post_comment({
         post_id,
@@ -177,6 +205,7 @@ app
     } catch (error) {
       console.error(error);
       // TODO: handle missing post and missing comment separately by providing reason to narrow down the issue (i.e., check error message to respond appropriately)
+
       const post_is_missing = error.message === "";
       if (post_is_missing) {
         payload.message = "Post not found.";
@@ -195,6 +224,7 @@ app
   .delete(async (req, res) => {
     const { post_id, comment_id } = req.params;
     const payload = { data: null };
+
     try {
       payload.data = await db.delete_post_comment({
         post_id,
@@ -214,5 +244,6 @@ app
 
 app.listen(PORT, (error) => {
   if (error) throw error;
+
   console.log(`App listening on port ${PORT}`);
 });
