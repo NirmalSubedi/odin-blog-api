@@ -27,10 +27,11 @@ app
     res.json(payload);
   })
   .post(async (req, res) => {
+    const user = req.body;
     const payload = { data: null };
 
     try {
-      payload.data = await db.create_user({ user: req.body });
+      payload.data = await db.create_user({ user });
       res.status(CREATED);
     } catch (error) {
       console.error(error);
@@ -63,10 +64,11 @@ app
   })
   .put(async (req, res) => {
     const { user_id } = req.params;
+    const updated_user = req.body;
     const payload = { data: null };
 
     try {
-      payload.data = await db.update_user({ user_id, updated_user: req.body });
+      payload.data = await db.update_user({ user_id, updated_user });
     } catch (error) {
       console.error(error);
 
@@ -116,9 +118,10 @@ app
     res.json(payload);
   })
   .post(async (req, res) => {
+    const post = req.body;
     const payload = { data: null };
 
-    payload.data = await db.create_post({ post: req.body });
+    payload.data = await db.create_post({ post });
 
     res.status(CREATED).json(payload);
   });
@@ -141,10 +144,11 @@ app
   })
   .put(async (req, res) => {
     const { post_id } = req.params;
+    const updated_post = req.body;
     const payload = { data: null };
 
     try {
-      payload.data = await db.update_post({ post_id, updated_post: req.body });
+      payload.data = await db.update_post({ post_id, updated_post });
     } catch (error) {
       console.error(error);
 
@@ -196,12 +200,13 @@ app
   })
   .post(async (req, res) => {
     const { post_id } = req.params;
+    const post_comment = req.body;
     const payload = { data: null };
 
     try {
       payload.data = await db.create_post_comment({
         post_id,
-        post_comment: req.body,
+        post_comment,
       });
       res.status(CREATED);
     } catch (error) {
@@ -221,14 +226,14 @@ app
   .route("/:post_id/:comment_id")
   .put(async (req, res) => {
     const { post_id, comment_id } = req.params;
-    const { post_comment } = req.body;
+    const updated_post_comment = req.body;
     const payload = { data: null };
 
     try {
       payload.data = await db.update_post_comment({
         post_id,
         comment_id,
-        post_comment,
+        updated_post_comment,
       });
     } catch (error) {
       console.error(error);
@@ -257,7 +262,6 @@ app
       payload.data = await db.delete_post_comment({
         post_id,
         comment_id,
-        post_comment,
       });
       res.status(NO_CONTENT);
     } catch (error) {
