@@ -18,9 +18,9 @@ export const update_user = async ({ user_id, updated_user }) => {};
 
 export const delete_user = async ({ user_id }) => {};
 
-export const read_post = async ({ post_id }) => {};
-
 export const create_post = async ({ post }) => {};
+
+export const read_post = async ({ post_id }) => {};
 
 export const update_post = async ({ post_id, updated_post }) => {};
 
