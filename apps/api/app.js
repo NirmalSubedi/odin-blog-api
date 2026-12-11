@@ -107,7 +107,8 @@ app
 
     payload.data = db.read_posts();
 
-    if (!payload.data) {
+    const are_posts_missing = !payload.data;
+    if (are_posts_missing) {
       payload.message = "Posts not found.";
       res.status(NOT_FOUND);
     }
