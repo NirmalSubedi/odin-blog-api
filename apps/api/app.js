@@ -186,7 +186,8 @@ app
 
     payload.data = await db.read_post_comments({ post_id });
 
-    if (!payload.data) {
+    const are_post_comments_missing = !payload.data;
+    if (are_post_comments_missing) {
       payload.message = "Post comments not found.";
       res.status(NOT_FOUND);
     }
