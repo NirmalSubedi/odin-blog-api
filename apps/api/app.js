@@ -237,7 +237,6 @@ app
       });
     } catch (error) {
       console.error(error);
-      // TODO: handle missing post and missing comment separately by providing reason to narrow down the issue (i.e., check error message to respond appropriately)
 
       const is_post_missing = error.message === "";
       if (is_post_missing) {
@@ -266,7 +265,6 @@ app
       res.status(NO_CONTENT);
     } catch (error) {
       console.error(error);
-      // TODO: handle missing post and missing comment separately by providing reason to narrow down the issue (i.e., check error message to respond appropriately)
 
       const is_post_missing = error.message === "";
       if (is_post_missing) {
