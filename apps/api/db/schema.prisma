@@ -17,7 +17,6 @@ model users {
   name     String?
   email    String     @unique
   password String
-  title    String?
   bio      String?
   posts    posts[]
   comments comments[]
