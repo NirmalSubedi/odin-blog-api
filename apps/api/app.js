@@ -74,17 +74,22 @@ app
   })
   .delete(async (req, res) => {
     const { user_id } = req.params;
-    let user = null;
+    const payload = { data: null };
 
     try {
       await db.delete_user({ user_id });
+      payload.data = user.id;
       res.status(NO_CONTENT);
-      user = user_id;
     } catch (error) {
       console.error(error);
-      res.status(NOT_FOUND);
+
+      const user_is_missing = error.message === "";
+      if (user_is_missing) {
+        payload.message = "User not found.";
+        res.status(NOT_FOUND);
+      }
     } finally {
-      res.json(user);
+      res.json(payload);
     }
   });
 
@@ -142,15 +147,20 @@ app
   })
   .delete(async (req, res) => {
     const { post_id } = req.params;
-    let post = null;
+    const payload = { data: null };
 
     try {
       await db.delete_post({ post_id });
       res.status(NO_CONTENT);
-      post = post_id;
+      payload.data = post_id;
     } catch (error) {
       console.error(error);
-      res.status(NOT_FOUND);
+
+      const post_is_missing = error.message === "";
+      if (post_is_missing) {
+        payload.message = "Post not found.";
+        res.status(NOT_FOUND);
+      }
     } finally {
       res.json(post);
     }
@@ -235,8 +245,18 @@ app
     } catch (error) {
       console.error(error);
       // TODO: handle missing post and missing comment separately by providing reason to narrow down the issue (i.e., check error message to respond appropriately)
-      payload.message = "^";
-      res.status(NOT_FOUND);
+
+      const post_is_missing = error.message === "";
+      if (post_is_missing) {
+        payload.message = "Post not found.";
+        res.status(NOT_FOUND);
+      }
+
+      const comment_is_missing = error.message === "";
+      if (comment_is_missing) {
+        payload.message = "Comment not found.";
+        res.status(NOT_FOUND);
+      }
     } finally {
       res.json(payload);
     }
