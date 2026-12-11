@@ -14,7 +14,7 @@ app.route("/signup").post((req, res) => {});
 app
   .route("/users")
   .get(async (req, res) => {
-    const payload = {};
+    const payload = { data: null };
 
     payload.data = await db.read_users();
 
@@ -49,7 +49,7 @@ app
   .route("/:user_id")
   .get(async (req, res) => {
     const { user_id } = req.params;
-    const payload = {};
+    const payload = { data: null };
 
     payload.data = await db.read_user({ user_id });
 
@@ -103,7 +103,7 @@ app
 app
   .route("/posts")
   .get(async (req, res) => {
-    const payload = {};
+    const payload = { data: null };
 
     payload.data = db.read_posts();
 
@@ -116,7 +116,7 @@ app
     res.json(payload);
   })
   .post(async (req, res) => {
-    const payload = {};
+    const payload = { data: null };
 
     payload.data = await db.create_post({ post: req.body });
 
@@ -127,7 +127,7 @@ app
   .route("/posts/:post_id")
   .get(async (req, res) => {
     const { post_id } = req.params;
-    const payload = {};
+    const payload = { data: null };
 
     payload.data = db.read_post({ post_id });
 
@@ -182,7 +182,7 @@ app
   .route("/:post_id/comments")
   .get(async (req, res) => {
     const { post_id } = req.params;
-    const payload = {};
+    const payload = { data: null };
 
     payload.data = await db.read_post_comments({ post_id });
 
@@ -196,7 +196,7 @@ app
   })
   .post(async (req, res) => {
     const { post_id } = req.params;
-    const payload = {};
+    const payload = { data: null };
 
     try {
       payload.data = await db.create_post_comment({
