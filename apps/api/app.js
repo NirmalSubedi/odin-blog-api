@@ -53,7 +53,8 @@ app
 
     payload.data = await db.read_user({ user_id });
 
-    if (!payload.data) {
+    const is_user_missing = !payload.data;
+    if (is_user_missing) {
       payload.message = "User not found.";
       res.status(NOT_FOUND);
     }
