@@ -130,7 +130,9 @@ app
     const payload = {};
 
     payload.data = db.read_post({ post_id });
-    if (!payload.data) {
+
+    const is_post_missing = !payload.data;
+    if (is_post_missing) {
       payload.message = "Post not found.";
       res.status(NOT_FOUND);
     }
