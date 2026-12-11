@@ -14,9 +14,13 @@ app.route("/signup").post((req, res) => {});
 app
   .route("/users")
   .get(async (req, res) => {
-    const users = await db.read_users();
-    if (!users) res.status(NOT_FOUND);
-    res.json(users);
+    const payload = {};
+    payload.data = await db.read_users();
+    if (!payload.data) {
+      payload.message = "Users not found.";
+      res.status(NOT_FOUND);
+    }
+    res.json(payload);
   })
   .post(async (req, res) => {
     let user = null;
@@ -35,9 +39,13 @@ app
   .route("/:user_id")
   .get(async (req, res) => {
     const { user_id } = req.params;
-    const user = await db.read_user({ user_id });
-    if (!user) res.status(NOT_FOUND);
-    res.json(user);
+    const payload = {};
+    payload.data = await db.read_user({ user_id });
+    if (!payload.data) {
+      payload.message = "User not found.";
+      res.status(NOT_FOUND);
+    }
+    res.json(payload);
   })
   .put(async (req, res) => {
     const { user_id } = req.params;
@@ -69,9 +77,13 @@ app
 app
   .route("/posts")
   .get(async (req, res) => {
-    const posts = db.read_posts();
-    if (!posts) res.status(NOT_FOUND);
-    res.json(posts);
+    const payload = {};
+    payload.data = db.read_posts();
+    if (!payload.data) {
+      payload.message = "Posts not found.";
+      res.status(NOT_FOUND);
+    }
+    res.json(payload);
   })
   .post(async (req, res) => {
     const post = await db.create_post({ post: req.body });
@@ -82,9 +94,13 @@ app
   .route("/posts/:post_id")
   .get(async (req, res) => {
     const { post_id } = req.params;
-    const post = db.read_post({ post_id });
-    if (!post) res.status(NOT_FOUND);
-    res.json(post);
+    const payload = {};
+    payload.data = db.read_post({ post_id });
+    if (!payload.data) {
+      payload.message = "Post not found.";
+      res.status(NOT_FOUND);
+    }
+    res.json(payload);
   })
   .put(async (req, res) => {
     const { post_id } = req.params;
@@ -117,9 +133,13 @@ app
   .route("/:post_id/comments")
   .get(async (req, res) => {
     const { post_id } = req.params;
-    const comments = await db.read_post_comments({ post_id });
-    if (!comments) res.status(NOT_FOUND);
-    res.json(comments);
+    const payload = {};
+    payload.data = await db.read_post_comments({ post_id });
+    if (!payload.data) {
+      payload.message = "Post comments not found.";
+      res.status(NOT_FOUND);
+    }
+    res.json(payload);
   })
   .post(async (req, res) => {
     let post_comment = null;
