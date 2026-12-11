@@ -20,7 +20,12 @@ export const delete_user = async ({ user_id }) => {};
 
 export const create_post = async ({ post }) => {};
 
-export const read_post = async ({ post_id }) => {};
+export const read_post = async ({ post_id }) => {
+  const result = await prisma.posts.findFirst({
+    where: { id: Number(post_id) },
+  });
+  return result;
+};
 
 export const update_post = async ({ post_id, updated_post }) => {};
 
