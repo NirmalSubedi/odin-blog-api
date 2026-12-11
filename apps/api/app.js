@@ -132,7 +132,7 @@ app
     const { post_id } = req.params;
     const payload = { data: null };
 
-    payload.data = db.read_post({ post_id });
+    payload.data = await db.read_post({ post_id });
 
     const is_post_missing = !payload.data;
     if (is_post_missing) {
