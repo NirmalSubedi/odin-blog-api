@@ -1,7 +1,11 @@
 {
   "name": "@odin-blog-api/api",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "db:init": "prisma migrate dev && prisma generate",
+    "db:gen": "prisma generate",
+    "db:push": "prisma db push"
+  },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
