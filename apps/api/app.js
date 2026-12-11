@@ -49,14 +49,18 @@ app
   })
   .put(async (req, res) => {
     const { user_id } = req.params;
-    let user = null;
+    const payload = { data: null };
     try {
-      user = await db.update_user({ user_id, updated_user: req.body });
+      payload.data = await db.update_user({ user_id, updated_user: req.body });
     } catch (error) {
       console.error(error);
-      res.status(NOT_FOUND);
+      const user_is_missing = error.message === "";
+      if (user_is_missing) {
+        payload.message = "User not found.";
+        res.status(NOT_FOUND);
+      }
     } finally {
-      res.json(user);
+      res.json(payload);
     }
   })
   .delete(async (req, res) => {
@@ -104,14 +108,18 @@ app
   })
   .put(async (req, res) => {
     const { post_id } = req.params;
-    let post = null;
+    const payload = { data: null };
     try {
-      post = await db.update_post({ post_id, updated_post: req.body });
+      payload.data = await db.update_post({ post_id, updated_post: req.body });
     } catch (error) {
       console.error(error);
-      res.status(NOT_FOUND);
+      const post_is_missing = error.message === "";
+      if (post_is_missing) {
+        payload.message = "Post not found.";
+        res.status(NOT_FOUND);
+      }
     } finally {
-      res.json(post);
+      res.json(payload);
     }
   })
   .delete(async (req, res) => {
@@ -169,8 +177,17 @@ app
     } catch (error) {
       console.error(error);
       // TODO: handle missing post and missing comment separately by providing reason to narrow down the issue (i.e., check error message to respond appropriately)
-      payload.message = "^";
-      res.status(NOT_FOUND);
+      const post_is_missing = error.message === "";
+      if (post_is_missing) {
+        payload.message = "Post not found.";
+        res.status(NOT_FOUND);
+      }
+
+      const comment_is_missing = error.message === "";
+      if (comment_is_missing) {
+        payload.message = "Comment not found.";
+        res.status(NOT_FOUND);
+      }
     } finally {
       res.json(payload);
     }
