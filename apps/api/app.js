@@ -26,16 +26,21 @@ app
     res.json(payload);
   })
   .post(async (req, res) => {
-    let user = null;
+    const payload = { data: null };
 
     try {
-      user = await db.create_user({ user: req.body });
+      payload.data = await db.create_user({ user: req.body });
       res.status(CREATED);
     } catch (error) {
       console.error(error);
-      res.status(CONFLICT);
+
+      const is_user_email_collision = error.message === "";
+      if (is_user_email_collision) {
+        payload.message = "Email already exists.";
+        res.status(CONFLICT);
+      }
     } finally {
-      res.json(user);
+      res.json(payload);
     }
   });
 
@@ -108,9 +113,11 @@ app
     res.json(payload);
   })
   .post(async (req, res) => {
-    const post = await db.create_post({ post: req.body });
+    const payload = {};
 
-    res.status(CREATED).json(post);
+    payload.data = await db.create_post({ post: req.body });
+
+    res.status(CREATED).json(payload);
   });
 
 app
@@ -183,19 +190,24 @@ app
   })
   .post(async (req, res) => {
     const { post_id } = req.params;
-    let post_comment = null;
+    const payload = {};
 
     try {
-      post_comment = await db.create_post_comment({
+      payload.data = await db.create_post_comment({
         post_id,
         post_comment: req.body,
       });
       res.status(CREATED);
     } catch (error) {
       console.error(error);
-      res.status(NOT_FOUND);
+
+      const is_post_missing = error.message === "";
+      if (is_post_missing) {
+        payload.message = "Post not found.";
+        res.status(NOT_FOUND);
+      }
     } finally {
-      res.json(post_comment);
+      res.json(payload);
     }
   });
 
