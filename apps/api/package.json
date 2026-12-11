@@ -3,6 +3,7 @@
   "main": "index.js",
   "scripts": {
     "db:init": "prisma migrate dev && prisma generate",
+    "db:mig": "prisma migrate dev --name",
     "db:gen": "prisma generate",
     "db:push": "prisma db push"
   },
