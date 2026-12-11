@@ -1,6 +1,7 @@
 {
   "name": "@odin-blog-api/api",
   "main": "index.js",
+  "type": "module",
   "scripts": {
     "dev": "node --watch-path=. --watch-preserve-output app.js",
     "db:init": "prisma migrate dev && prisma generate",
