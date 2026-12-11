@@ -1,6 +1,9 @@
 import { prisma } from "../db/prisma.js";
 
-export const read_users = async () => {};
+export const read_users = async () => {
+  const result = await prisma.users.findMany();
+  return result;
+};
 export const create_user = async ({ user }) => {};
 export const read_user = async ({ user_id }) => {};
 export const update_user = async ({ user_id, updated_user }) => {};
