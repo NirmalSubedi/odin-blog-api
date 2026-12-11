@@ -3,6 +3,8 @@ import { PORT } from "./config.js";
 
 const app = express();
 
+app.use(express.json());
+
 app.get("/", (req, res) => res.send("hello world"));
 
 app.route("/login").post((req, res) => {});
