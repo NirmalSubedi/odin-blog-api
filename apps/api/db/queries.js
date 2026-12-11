@@ -7,7 +7,12 @@ export const read_users = async () => {
 
 export const create_user = async ({ user }) => {};
 
-export const read_user = async ({ user_id }) => {};
+export const read_user = async ({ user_id }) => {
+  const result = await prisma.users.findFirst({
+    where: { id: Number(user_id) },
+  });
+  return result;
+};
 
 export const update_user = async ({ user_id, updated_user }) => {};
 
