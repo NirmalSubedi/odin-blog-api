@@ -38,7 +38,7 @@ app
   .post((req, res) => {});
 
 app
-  .route("/:comment_id/comment")
+  .route("/:post_id/:comment_id")
   .put((req, res) => {})
   .delete((req, res) => {});
 
