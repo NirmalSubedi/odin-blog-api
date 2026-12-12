@@ -13,11 +13,11 @@ model users {
   email    String     @unique
   password String
   bio      String?
-  posts    posts[]
+  blogs    blogs[]
   comments comments[]
 }
 
-model posts {
+model blogs {
   id        Int        @id @default(autoincrement())
   title     String
   content   String
@@ -30,8 +30,8 @@ model posts {
 model comments {
   id        Int      @id @default(autoincrement())
   text      String
-  post      posts    @relation(fields: [post_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  post_id   Int
+  blog      blogs    @relation(fields: [blog_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  blog_id   Int
   reader    users    @relation(fields: [reader_id], references: [id])
   reader_id Int
   posted_at DateTime @default(now()) @db.Timestamptz

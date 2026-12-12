@@ -103,58 +103,58 @@ app
   });
 
 app
-  .route("/posts")
+  .route("/blogs")
   .get(async (req, res) => {
     const payload = { data: null };
 
-    payload.data = await db.read_posts();
+    payload.data = await db.read_blogs();
 
-    const are_posts_missing = !payload.data;
-    if (are_posts_missing) {
-      payload.message = "Posts not found.";
+    const are_blogs_missing = !payload.data;
+    if (are_blogs_missing) {
+      payload.message = "Blogs not found.";
       res.status(NOT_FOUND);
     }
 
     res.json(payload);
   })
   .post(async (req, res) => {
-    const post = req.body;
+    const blog = req.body;
     const payload = { data: null };
 
-    payload.data = await db.create_post({ post });
+    payload.data = await db.create_blog({ blog });
 
     res.status(CREATED).json(payload);
   });
 
 app
-  .route("/posts/:post_id")
+  .route("/blogs/:blog_id")
   .get(async (req, res) => {
-    const { post_id } = req.params;
+    const { blog_id } = req.params;
     const payload = { data: null };
 
-    payload.data = await db.read_post({ post_id });
+    payload.data = await db.read_blog({ blog_id });
 
-    const is_post_missing = !payload.data;
-    if (is_post_missing) {
-      payload.message = "Post not found.";
+    const is_blog_missing = !payload.data;
+    if (is_blog_missing) {
+      payload.message = "Blog not found.";
       res.status(NOT_FOUND);
     }
 
     res.json(payload);
   })
   .put(async (req, res) => {
-    const { post_id } = req.params;
-    const updated_post = req.body;
+    const { blog_id } = req.params;
+    const updated_blog = req.body;
     const payload = { data: null };
 
     try {
-      payload.data = await db.update_post({ post_id, updated_post });
+      payload.data = await db.update_blog({ blog_id, updated_blog });
     } catch (error) {
       console.error(error);
 
-      const is_post_missing = error.message === "";
-      if (is_post_missing) {
-        payload.message = "Post not found.";
+      const is_blog_missing = error.message === "";
+      if (is_blog_missing) {
+        payload.message = "Blog not found.";
         res.status(NOT_FOUND);
       }
     } finally {
@@ -162,59 +162,59 @@ app
     }
   })
   .delete(async (req, res) => {
-    const { post_id } = req.params;
+    const { blog_id } = req.params;
     const payload = { data: null };
 
     try {
-      await db.delete_post({ post_id });
+      await db.delete_blog({ blog_id });
       res.status(NO_CONTENT);
-      payload.data = post_id;
+      payload.data = blog_id;
     } catch (error) {
       console.error(error);
 
-      const is_post_missing = error.message === "";
-      if (is_post_missing) {
-        payload.message = "Post not found.";
+      const is_blog_missing = error.message === "";
+      if (is_blog_missing) {
+        payload.message = "Blog not found.";
         res.status(NOT_FOUND);
       }
     } finally {
-      res.json(post);
+      res.json(blog);
     }
   });
 
 app
-  .route("/:post_id/comments")
+  .route("/:blog_id/comments")
   .get(async (req, res) => {
-    const { post_id } = req.params;
+    const { blog_id } = req.params;
     const payload = { data: null };
 
-    payload.data = await db.read_post_comments({ post_id });
+    payload.data = await db.read_blog_comments({ blog_id });
 
-    const are_post_comments_missing = !payload.data;
-    if (are_post_comments_missing) {
-      payload.message = "Post comments not found.";
+    const are_blog_comments_missing = !payload.data;
+    if (are_blog_comments_missing) {
+      payload.message = "Blog comments not found.";
       res.status(NOT_FOUND);
     }
 
     res.json(payload);
   })
   .post(async (req, res) => {
-    const { post_id } = req.params;
-    const post_comment = req.body;
+    const { blog_id } = req.params;
+    const blog_comment = req.body;
     const payload = { data: null };
 
     try {
-      payload.data = await db.create_post_comment({
-        post_id,
-        post_comment,
+      payload.data = await db.create_blog_comment({
+        blog_id,
+        blog_comment,
       });
       res.status(CREATED);
     } catch (error) {
       console.error(error);
 
-      const is_post_missing = error.message === "";
-      if (is_post_missing) {
-        payload.message = "Post not found.";
+      const is_blog_missing = error.message === "";
+      if (is_blog_missing) {
+        payload.message = "Blog not found.";
         res.status(NOT_FOUND);
       }
     } finally {
@@ -223,24 +223,24 @@ app
   });
 
 app
-  .route("/:post_id/:comment_id")
+  .route("/:blog_id/:comment_id")
   .put(async (req, res) => {
-    const { post_id, comment_id } = req.params;
-    const updated_post_comment = req.body;
+    const { blog_id, comment_id } = req.params;
+    const updated_blog_comment = req.body;
     const payload = { data: null };
 
     try {
-      payload.data = await db.update_post_comment({
-        post_id,
+      payload.data = await db.update_blog_comment({
+        blog_id,
         comment_id,
-        updated_post_comment,
+        updated_blog_comment,
       });
     } catch (error) {
       console.error(error);
 
-      const is_post_missing = error.message === "";
-      if (is_post_missing) {
-        payload.message = "Post not found.";
+      const is_blog_missing = error.message === "";
+      if (is_blog_missing) {
+        payload.message = "Blog not found.";
         res.status(NOT_FOUND);
       }
 
@@ -254,21 +254,21 @@ app
     }
   })
   .delete(async (req, res) => {
-    const { post_id, comment_id } = req.params;
+    const { blog_id, comment_id } = req.params;
     const payload = { data: null };
 
     try {
-      payload.data = await db.delete_post_comment({
-        post_id,
+      payload.data = await db.delete_blog_comment({
+        blog_id,
         comment_id,
       });
       res.status(NO_CONTENT);
     } catch (error) {
       console.error(error);
 
-      const is_post_missing = error.message === "";
-      if (is_post_missing) {
-        payload.message = "Post not found.";
+      const is_blog_missing = error.message === "";
+      if (is_blog_missing) {
+        payload.message = "Blog not found.";
         res.status(NOT_FOUND);
       }
 

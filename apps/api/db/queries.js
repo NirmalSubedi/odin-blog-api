@@ -34,71 +34,71 @@ export const delete_user = async ({ user_id }) => {
   return result;
 };
 
-export const read_posts = async () => {
-  const result = await prisma.posts.findMany();
+export const read_blogs = async () => {
+  const result = await prisma.blogs.findMany();
   return result;
 };
 
-export const create_post = async ({ post }) => {
-  const result = await prisma.posts.create({
-    data: { ...post },
+export const create_blog = async ({ blog }) => {
+  const result = await prisma.blogs.create({
+    data: { ...blog },
   });
   return result;
 };
 
-export const read_post = async ({ post_id }) => {
-  const result = await prisma.posts.findFirst({
-    where: { id: Number(post_id) },
+export const read_blog = async ({ blog_id }) => {
+  const result = await prisma.blogs.findFirst({
+    where: { id: Number(blog_id) },
   });
   return result;
 };
 
-export const update_post = async ({ post_id, updated_post }) => {
-  const result = await prisma.posts.update({
-    where: { id: Number(post_id) },
-    data: { ...updated_post },
+export const update_blog = async ({ blog_id, updated_blog }) => {
+  const result = await prisma.blogs.update({
+    where: { id: Number(blog_id) },
+    data: { ...updated_blog },
   });
   return result;
 };
 
-export const delete_post = async ({ post_id }) => {
-  const result = await prisma.posts.delete({
-    where: { id: Number(post_id) },
+export const delete_blog = async ({ blog_id }) => {
+  const result = await prisma.blogs.delete({
+    where: { id: Number(blog_id) },
   });
   return result;
 };
 
-export const read_post_comments = async ({ post_id }) => {
+export const read_blog_comments = async ({ blog_id }) => {
   const result = await prisma.comments.findMany({
-    where: { post_id: Number(post_id) },
+    where: { blog_id: Number(blog_id) },
   });
   return result;
 };
 
-export const create_post_comment = async ({ post_id, post_comment }) => {
-  const result = await prisma.posts.update({
-    where: { id: Number(post_id) },
+export const create_blog_comment = async ({ blog_id, blog_comment }) => {
+  const result = await prisma.blogs.update({
+    where: { id: Number(blog_id) },
     data: {
       comments: {
-        create: [{ ...post_comment }],
+        create: [{ ...blog_comment }],
       },
     },
   });
   return result;
 };
 
-export const update_post_comment = async ({
-  post_id,
+export const update_blog_comment = async ({
+  blog_id,
   comment_id,
-  updated_post_comment,
+  updated_blog_comment,
 }) => {
-  const result = await prisma.posts.update({
-    where: { id: Number(post_id) },
+  const result = await prisma.blogs.update({
+    where: { id: Number(blog_id) },
     data: {
       comments: {
         update: {
           where: { id: Number(comment_id) },
-          data: { ...updated_post_comment },
+          data: { ...updated_blog_comment },
         },
       },
     },
@@ -106,9 +106,9 @@ export const update_post_comment = async ({
   return result;
 };
 
-export const delete_post_comment = async ({ post_id, comment_id }) => {
-  const result = await prisma.posts.update({
-    where: { id: Number(post_id) },
+export const delete_blog_comment = async ({ blog_id, comment_id }) => {
+  const result = await prisma.blogs.update({
+    where: { id: Number(blog_id) },
     data: {
       comments: {
         delete: { id: Number(comment_id) },
