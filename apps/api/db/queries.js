@@ -48,7 +48,17 @@ export const read_post_comments = async ({ post_id }) => {
   return result;
 };
 
-export const create_post_comment = async ({ post_id, post_comment }) => {};
+export const create_post_comment = async ({ post_id, post_comment }) => {
+  const result = await prisma.posts.update({
+    where: { id: Number(post_id) },
+    data: {
+      comments: {
+        create: [{ ...post_comment }],
+      },
+    },
+  });
+  return result;
+};
 
 export const update_post_comment = async ({
   post_id,
