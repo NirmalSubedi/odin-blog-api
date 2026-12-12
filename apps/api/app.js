@@ -178,7 +178,7 @@ app
         res.status(NOT_FOUND);
       }
     } finally {
-      res.json(blog);
+      res.json(payload);
     }
   });
 
