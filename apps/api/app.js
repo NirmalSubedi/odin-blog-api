@@ -9,7 +9,6 @@ app.use(express.json());
 app.get("/", (req, res) => res.send("hello world"));
 
 app.route("/login").post((req, res) => {});
-app.route("/signup").post((req, res) => {});
 
 app
   .route("/users")
