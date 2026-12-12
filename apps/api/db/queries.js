@@ -27,7 +27,12 @@ export const update_user = async ({ user_id, updated_user }) => {
   return result;
 };
 
-export const delete_user = async ({ user_id }) => {};
+export const delete_user = async ({ user_id }) => {
+  const result = await prisma.users.delete({
+    where: { id: Number(user_id) },
+  });
+  return result;
+};
 
 export const create_post = async ({ post }) => {
   const result = await prisma.posts.create({
