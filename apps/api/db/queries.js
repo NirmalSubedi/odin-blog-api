@@ -5,7 +5,12 @@ export const read_users = async () => {
   return result;
 };
 
-export const create_user = async ({ user }) => {};
+export const create_user = async ({ user }) => {
+  const result = await prisma.users.create({
+    data: { ...user },
+  });
+  return result;
+};
 
 export const read_user = async ({ user_id }) => {
   const result = await prisma.users.findFirst({
