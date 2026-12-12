@@ -107,7 +107,7 @@ app
   .get(async (req, res) => {
     const payload = { data: null };
 
-    payload.data = db.read_posts();
+    payload.data = await db.read_posts();
 
     const are_posts_missing = !payload.data;
     if (are_posts_missing) {

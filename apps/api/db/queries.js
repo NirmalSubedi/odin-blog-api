@@ -34,6 +34,11 @@ export const delete_user = async ({ user_id }) => {
   return result;
 };
 
+export const read_posts = async () => {
+  const result = await prisma.posts.findMany();
+  return result;
+};
+
 export const create_post = async ({ post }) => {
   const result = await prisma.posts.create({
     data: { ...post },
