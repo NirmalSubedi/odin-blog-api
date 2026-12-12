@@ -24,6 +24,7 @@ export const update_user = async ({ user_id, updated_user }) => {
     where: { id: Number(user_id) },
     data: { ...updated_user },
   });
+  return result;
 };
 
 export const delete_user = async ({ user_id }) => {};
