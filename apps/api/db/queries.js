@@ -101,4 +101,14 @@ export const update_post_comment = async ({
   return result;
 };
 
-export const delete_post_comment = async ({ post_id, comment_id }) => {};
+export const delete_post_comment = async ({ post_id, comment_id }) => {
+  const result = await prisma.posts.update({
+    where: { id: Number(post_id) },
+    data: {
+      comments: {
+        delete: { id: Number(comment_id) },
+      },
+    },
+  });
+  return result;
+};
