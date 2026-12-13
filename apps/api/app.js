@@ -53,16 +53,21 @@ app.route("/login").post(async (req, res) => {
       .status(BAD_REQUEST)
       .json({ data: null, message: "Incorrect password." });
 
-  jwt.sign({ data: user.id }, "cats", (error, token) => {
-    if (error) {
-      console.error(error);
-      return res
-        .status(UNAUTHORIZED)
-        .json({ data: null, message: "Log in failed." });
-    }
+  jwt.sign(
+    { data: user.id },
+    "cats",
+    { expiresIn: "7 days" },
+    (error, token) => {
+      if (error) {
+        console.error(error);
+        return res
+          .status(UNAUTHORIZED)
+          .json({ data: null, message: "Log in failed." });
+      }
 
-    res.json({ data: token });
-  });
+      res.json({ data: token });
+    },
+  );
 });
 
 app
