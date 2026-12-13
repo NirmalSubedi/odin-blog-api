@@ -17,6 +17,27 @@ app.use(express.json());
 
 app.get("/", (req, res) => res.send("hello world"));
 
+const check_jwt = (req, res, next) => {
+  const bearer_header = req.get("authorization");
+  if (bearer_header === undefined)
+    return res.status(UNAUTHORIZED).json({
+      data: null,
+      message: "Authorization json web token is missing.",
+    });
+
+  const token = bearer_header.split(" ").at(1);
+  jwt.verify(token, "cats", (error, auth_data) => {
+    if (error) {
+      return res
+        .status(UNAUTHORIZED)
+        .json({ data: null, message: "Token verification failed." });
+    }
+
+    req.user_id = auth_data.user_id;
+    next();
+  });
+};
+
 app.route("/login").post(async (req, res) => {
   let { email, password } = req;
 
