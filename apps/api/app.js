@@ -25,7 +25,7 @@ const check_jwt = (req, res, next) => {
       message: "Authorization json web token is missing.",
     });
 
-  const token = bearer_header.split(" ").at(1);
+  const token = bearer_header.split(/\s+/).at(1);
   jwt.verify(token, "cats", (error, auth_data) => {
     if (error) {
       return res
