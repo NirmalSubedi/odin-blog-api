@@ -21,7 +21,8 @@ model blogs {
   id        Int        @id @default(autoincrement())
   title     String
   content   String
-  authors   users[]
+  author    users      @relation(fields: [author_id], references: [id])
+  author_id Int
   comments  comments[]
   edited_at DateTime?  @db.Timestamptz
   posted_at DateTime?  @db.Timestamptz
