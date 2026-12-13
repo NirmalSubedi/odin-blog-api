@@ -14,14 +14,14 @@ export const create_user = async ({ user }) => {
 
 export const read_user = async ({ user_id }) => {
   const result = await prisma.users.findFirst({
-    where: { id: Number(user_id) },
+    where: { id: user_id },
   });
   return result;
 };
 
 export const update_user = async ({ user_id, updated_user }) => {
   const result = await prisma.users.update({
-    where: { id: Number(user_id) },
+    where: { id: user_id },
     data: { ...updated_user },
   });
   return result;
@@ -29,7 +29,7 @@ export const update_user = async ({ user_id, updated_user }) => {
 
 export const delete_user = async ({ user_id }) => {
   const result = await prisma.users.delete({
-    where: { id: Number(user_id) },
+    where: { id: user_id },
   });
   return result;
 };
