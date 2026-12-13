@@ -1,5 +1,14 @@
 import express from "express";
-import { CONFLICT, CREATED, NO_CONTENT, NOT_FOUND, PORT } from "./config.js";
+import jwt from "jsonwebtoken";
+import {
+  BAD_REQUEST,
+  CONFLICT,
+  CREATED,
+  NO_CONTENT,
+  NOT_FOUND,
+  PORT,
+  UNAUTHORIZED,
+} from "./config.js";
 import * as db from "./db/queries.js";
 
 const app = express();
@@ -8,7 +17,32 @@ app.use(express.json());
 
 app.get("/", (req, res) => res.send("hello world"));
 
-app.route("/login").post((req, res) => {});
+app.route("/login").post(async (req, res) => {
+  let { email, password } = req;
+
+  const user = await db.login_user({ email });
+  if (!user)
+    return res
+      .status(BAD_REQUEST)
+      .json({ data: null, message: "No user exists with that email." });
+
+  const match = await hash.compare(password, user.password);
+  if (!match)
+    return res
+      .status(BAD_REQUEST)
+      .json({ data: null, message: "Incorrect password." });
+
+  jwt.sign({ data: user.id }, "cats", (error, token) => {
+    if (error) {
+      console.error(error);
+      return res
+        .status(UNAUTHORIZED)
+        .json({ data: null, message: "Log in failed." });
+    }
+
+    res.json({ data: token });
+  });
+});
 
 app
   .route("/users")
