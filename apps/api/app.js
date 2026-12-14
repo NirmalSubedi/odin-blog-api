@@ -15,8 +15,6 @@ const app = express();
 
 app.use(express.json());
 
-app.get("/", (req, res) => res.send("hello world"));
-
 const check_jwt = (req, res, next) => {
   const bearer_header = req.get("authorization");
   if (bearer_header === undefined)
