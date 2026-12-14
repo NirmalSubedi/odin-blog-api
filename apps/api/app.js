@@ -26,13 +26,22 @@ const jwt_strategy = () => {
   const options = {
     jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
     secretOrKey: JWT_SECRET,
+    ignoreExpiration: true,
+    passReqToCallback: true,
   };
 
-  return new JwtStrategy(options, async (jwt_payload, done) => {
-    const user = await db.read_user({ user_id: jwt_payload.sub });
+  return new JwtStrategy(options, async (req, jwt, done) => {
+    const is_jwt_expired = jwt.iat <= jwt.exp;
+    if (is_jwt_expired) {
+      return req.res
+        .status(UNAUTHORIZED)
+        .json({ data: null, message: "Jwt has expired." });
+    }
 
+    const user = await db.read_user({ user_id: jwt.sub });
     if (!user) return done(null, false, { message: "User not found." });
-    return done(null, { data: { user, jwt: jwt_payload } });
+
+    return done(null, { data: { user, jwt } });
   });
 };
 
