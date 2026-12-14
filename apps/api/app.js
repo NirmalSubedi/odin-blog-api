@@ -16,7 +16,6 @@ import {
   UNAUTHORIZED,
 } from "./config.js";
 import { prisma } from "./db/prisma.js";
-import * as db from "./db/queries.js";
 
 const app = express();
 
@@ -38,7 +37,10 @@ const jwt_strategy = () => {
         .json({ data: null, message: "JWT has expired." });
     }
 
-    const user = await db.read_user({ user_id: jwt.sub });
+    const user = await prisma.users.findFirst({
+      where: { id: jwt.sub },
+      omit: { password: true },
+    });
     if (!user) return done(null, false, { message: "User not found." });
 
     return done(null, { data: { user, jwt } });
@@ -80,7 +82,10 @@ app.post("/signup", async (req, res) => {
   let { email, password } = req.body;
   password = await bcrypt.hash(password, SALT_LENGTH);
   try {
-    const user = await db.create_user({ user: { email, password } });
+    const user = await prisma.users.create({
+      data: { email, password },
+    });
+
     const { data } = await issue_jwt_to(user);
     res.json({ data });
   } catch (error) {
@@ -123,7 +128,7 @@ app
   .get(async (req, res) => {
     const payload = { data: null };
 
-    payload.data = await db.read_users();
+    payload.data = await prisma.users.findMany({ omit: { password: true } });
 
     const are_users_missing = !payload.data;
     if (are_users_missing) {
@@ -138,7 +143,7 @@ app
     const payload = { data: null };
 
     try {
-      payload.data = await db.create_user({ user });
+      payload.data = await prisma.users.create({ data: { ...user } });
       res.status(CREATED);
     } catch (error) {
       console.error(error);
@@ -159,7 +164,10 @@ app
     const { user_id } = req.params;
     const payload = { data: null };
 
-    payload.data = await db.read_user({ user_id });
+    payload.data = await prisma.users.findFirst({
+      where: { id: user_id },
+      omit: { password: true },
+    });
 
     const is_user_missing = !payload.data;
     if (is_user_missing) {
@@ -175,7 +183,10 @@ app
     const payload = { data: null };
 
     try {
-      payload.data = await db.update_user({ user_id, updated_user });
+      payload.data = await prisma.users.update({
+        where: { id: user_id },
+        data: { ...updated_user },
+      });
     } catch (error) {
       console.error(error);
 
@@ -193,8 +204,10 @@ app
     const payload = { data: null };
 
     try {
-      await db.delete_user({ user_id });
-      payload.data = user.id;
+      await prisma.users.delete({
+        where: { id: user_id },
+      });
+      payload.data = user_id;
       res.status(NO_CONTENT);
     } catch (error) {
       console.error(error);
@@ -214,7 +227,7 @@ app
   .get(async (req, res) => {
     const payload = { data: null };
 
-    payload.data = await db.read_blogs();
+    payload.data = await prisma.blogs.findMany();
 
     const are_blogs_missing = !payload.data;
     if (are_blogs_missing) {
@@ -228,7 +241,9 @@ app
     const blog = req.body;
     const payload = { data: null };
 
-    payload.data = await db.create_blog({ blog });
+    payload.data = await prisma.blogs.create({
+      data: { ...blog },
+    });
 
     res.status(CREATED).json(payload);
   });
@@ -239,7 +254,9 @@ app
     const { blog_id } = req.params;
     const payload = { data: null };
 
-    payload.data = await db.read_blog({ blog_id });
+    payload.data = await prisma.blogs.findFirst({
+      where: { id: Number(blog_id) },
+    });
 
     const is_blog_missing = !payload.data;
     if (is_blog_missing) {
@@ -255,7 +272,10 @@ app
     const payload = { data: null };
 
     try {
-      payload.data = await db.update_blog({ blog_id, updated_blog });
+      payload.data = await prisma.blogs.update({
+        where: { id: Number(blog_id) },
+        data: { ...updated_blog },
+      });
     } catch (error) {
       console.error(error);
 
@@ -273,9 +293,9 @@ app
     const payload = { data: null };
 
     try {
-      await db.delete_blog({ blog_id });
-      res.status(NO_CONTENT);
+      await prisma.blogs.delete({ where: { id: Number(blog_id) } });
       payload.data = blog_id;
+      res.status(NO_CONTENT);
     } catch (error) {
       console.error(error);
 
@@ -295,7 +315,9 @@ app
     const { blog_id } = req.params;
     const payload = { data: null };
 
-    payload.data = await db.read_blog_comments({ blog_id });
+    payload.data = await prisma.comments.findMany({
+      where: { blog_id: Number(blog_id) },
+    });
 
     const are_blog_comments_missing = !payload.data;
     if (are_blog_comments_missing) {
@@ -311,9 +333,13 @@ app
     const payload = { data: null };
 
     try {
-      payload.data = await db.create_blog_comment({
-        blog_id,
-        blog_comment,
+      payload.data = await prisma.blogs.update({
+        where: { id: Number(blog_id) },
+        data: {
+          comments: {
+            create: [{ ...blog_comment }],
+          },
+        },
       });
       res.status(CREATED);
     } catch (error) {
@@ -337,10 +363,16 @@ app
     const payload = { data: null };
 
     try {
-      payload.data = await db.update_blog_comment({
-        blog_id,
-        comment_id,
-        updated_blog_comment,
+      payload.data = await prisma.blogs.update({
+        where: { id: Number(blog_id) },
+        data: {
+          comments: {
+            update: {
+              where: { id: Number(comment_id) },
+              data: { ...updated_blog_comment },
+            },
+          },
+        },
       });
     } catch (error) {
       console.error(error);
@@ -365,9 +397,13 @@ app
     const payload = { data: null };
 
     try {
-      payload.data = await db.delete_blog_comment({
-        blog_id,
-        comment_id,
+      payload.data = await prisma.blogs.update({
+        where: { id: Number(blog_id) },
+        data: {
+          comments: {
+            delete: { id: Number(comment_id) },
+          },
+        },
       });
       res.status(NO_CONTENT);
     } catch (error) {
