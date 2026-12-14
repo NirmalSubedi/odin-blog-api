@@ -1,7 +1,7 @@
 import { prisma } from "../db/prisma.js";
 
 export const read_users = async () => {
-  const result = await prisma.users.findMany();
+  const result = await prisma.users.findMany({ omit: { password: true } });
   return result;
 };
 
@@ -15,6 +15,7 @@ export const create_user = async ({ user }) => {
 export const read_user = async ({ user_id }) => {
   const result = await prisma.users.findFirst({
     where: { id: user_id },
+    omit: { password: true },
   });
   return result;
 };
