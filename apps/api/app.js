@@ -35,7 +35,7 @@ const jwt_strategy = () => {
     if (is_jwt_expired) {
       return req.res
         .status(UNAUTHORIZED)
-        .json({ data: null, message: "Jwt has expired." });
+        .json({ data: null, message: "JWT has expired." });
     }
 
     const user = await db.read_user({ user_id: jwt.sub });
@@ -95,10 +95,16 @@ app.route("/login").post(async (req, res) => {
   const { email, password } = req.body;
 
   const user = await prisma.users.findFirst({ where: { email } });
-  if (!user) return { data: null, message: "No user found." };
+  if (!user)
+    return res
+      .status(UNAUTHORIZED)
+      .json({ data: null, message: "No user found." });
 
   const match = await bcrypt.compare(password, user.password);
-  if (!match) return { data: null, message: "Incorrect password." };
+  if (!match)
+    return res
+      .status(UNAUTHORIZED)
+      .json({ data: null, message: "Incorrect password." });
 
   const { data } = await issue_jwt_to(user);
   res.json({ data });
@@ -109,7 +115,7 @@ const check_auth = () => {
 };
 
 app.get("/", check_auth(), (req, res) =>
-  res.json({ data: req.user, message: "Authorized via jwt" }),
+  res.json({ data: req.user, message: "Authorized via JWT." }),
 );
 
 app
