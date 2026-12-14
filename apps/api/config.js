@@ -20,4 +20,4 @@ export const INTERNAL_SERVER_ERROR = 500;
 
 // Server values
 export const SALT_LENGTH = 10;
-export const JWT_EXPIRES_IN = "30 seconds";
+export const JWT_EXPIRES_IN = "7 days";
