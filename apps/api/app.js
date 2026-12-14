@@ -65,7 +65,7 @@ app.route("/login").post(async (req, res) => {
           .json({ data: null, message: "Log in failed." });
       }
 
-      res.json({ data: token });
+      res.json({ data: `Bearer ${token}` });
     },
   );
 });
