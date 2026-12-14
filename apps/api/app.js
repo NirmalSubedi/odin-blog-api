@@ -1,72 +1,107 @@
+import bcrypt from "bcrypt";
 import express from "express";
 import jwt from "jsonwebtoken";
+import passport from "passport";
+import { ExtractJwt, Strategy as JwtStrategy } from "passport-jwt";
 import {
   BAD_REQUEST,
   CONFLICT,
   CREATED,
+  JWT_EXPIRES_IN,
+  JWT_SECRET,
   NO_CONTENT,
   NOT_FOUND,
   PORT,
+  SALT_LENGTH,
   UNAUTHORIZED,
 } from "./config.js";
+import { prisma } from "./db/prisma.js";
 import * as db from "./db/queries.js";
 
 const app = express();
 
 app.use(express.json());
 
-const check_jwt = (req, res, next) => {
-  const bearer_header = req.get("authorization");
-  if (bearer_header === undefined)
-    return res.status(UNAUTHORIZED).json({
-      data: null,
-      message: "Authorization json web token is missing.",
-    });
+const jwt_strategy = () => {
+  const options = {
+    jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+    secretOrKey: JWT_SECRET,
+  };
 
-  const token = bearer_header.split(/\s+/).at(1);
-  jwt.verify(token, "cats", (error, auth_data) => {
-    if (error) {
-      return res
-        .status(UNAUTHORIZED)
-        .json({ data: null, message: "Token verification failed." });
-    }
+  return new JwtStrategy(options, async (jwt_payload, done) => {
+    const user = await db.read_user({ user_id: jwt_payload.sub });
 
-    req.user_id = auth_data.user_id;
-    next();
+    if (!user) return done(null, false, { message: "User not found." });
+    return done(null, { data: { user, jwt: jwt_payload } });
   });
 };
 
-app.route("/login").post(async (req, res) => {
-  let { email, password } = req;
+passport.use(jwt_strategy());
 
-  const user = await db.login_user({ email });
-  if (!user)
-    return res
-      .status(BAD_REQUEST)
-      .json({ data: null, message: "No user exists with that email." });
+const issue_jwt_to = (user) => {
+  return new Promise((resolve, reject) => {
+    const options = [
+      { sub: user.id },
+      JWT_SECRET,
+      { expiresIn: JWT_EXPIRES_IN },
+    ];
 
-  const match = await hash.compare(password, user.password);
-  if (!match)
-    return res
-      .status(BAD_REQUEST)
-      .json({ data: null, message: "Incorrect password." });
-
-  jwt.sign(
-    { data: user.id },
-    "cats",
-    { expiresIn: "7 days" },
-    (error, token) => {
+    jwt.sign(...options, (error, token) => {
       if (error) {
         console.error(error);
-        return res
-          .status(UNAUTHORIZED)
-          .json({ data: null, message: "Log in failed." });
+        return reject({
+          data: null,
+          message: "Failed to sign json web token.",
+        });
       }
+      resolve({
+        data: { jwt: `Bearer ${token}` },
+      });
+    });
+  });
+};
 
-      res.json({ data: `Bearer ${token}` });
-    },
-  );
+app.post("/signup", async (req, res) => {
+  if (!req.body) {
+    return res
+      .status(BAD_REQUEST)
+      .json({ data: null, message: "No user credentials provided." });
+  }
+
+  let { email, password } = req.body;
+  password = await bcrypt.hash(password, SALT_LENGTH);
+  try {
+    const user = await db.create_user({ user: { email, password } });
+    const { data } = await issue_jwt_to(user);
+    res.json({ data });
+  } catch (error) {
+    // Errors: email collision
+    console.error(error);
+    const { message } = error;
+    res.status(UNAUTHORIZED).json({ data: null, message });
+  }
 });
+
+app.route("/login").post(async (req, res) => {
+  const { email, password } = req.body;
+
+  const user = await prisma.users.findFirst({ where: { email } });
+  if (!user) return { data: null, message: "No user found." };
+
+  const match = await bcrypt.compare(password, user.password);
+  if (!match) return { data: null, message: "Incorrect password." };
+
+  const { data } = await issue_jwt_to(user);
+  res.json({ data });
+});
+
+const check_auth = () => {
+  return passport.authenticate("jwt", { session: false });
+};
+
+app.get("/", check_auth(), (req, res) =>
+  res.json({ data: req.user, message: "Authorized via jwt" }),
+);
 
 app
   .route("/users")
