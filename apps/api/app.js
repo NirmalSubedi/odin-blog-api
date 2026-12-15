@@ -150,15 +150,14 @@ app.route("/users").get(async (req, res, next) => {
 
 app
   .route("/blogs")
-  .get(async (req, res) => {
+  .get(async (req, res, next) => {
     const payload = { data: null };
 
     payload.data = await prisma.blogs.findMany();
 
     const are_blogs_missing = payload.data.length === 0;
     if (are_blogs_missing) {
-      payload.message = "Blogs not found.";
-      res.status(NOT_FOUND);
+      return next(new NotFoundError("Blogs not found."));
     }
 
     res.json(payload);
