@@ -79,7 +79,7 @@ const issue_jwt_to = (user) => {
 passport.use(jwt_strategy());
 
 const local_strategy = () => {
-  const config = { usernameField: "email", session: false };
+  const config = { usernameField: "email" };
 
   return new LocalStrategy(config, async (email, password, done) => {
     try {
@@ -100,15 +100,19 @@ passport.use(local_strategy());
 
 app.route("/login").post([
   (req, res, next) => {
-    passport.authenticate("local", async (error, user, info) => {
-      if (error) return next(error);
+    passport.authenticate(
+      "local",
+      { session: false },
+      async (error, user, info) => {
+        if (error) return next(error);
 
-      if (!user)
-        return next(new BadRequestError("User credentials not provided."));
+        if (!user)
+          return next(new BadRequestError("User credentials not provided."));
 
-      const { data } = await issue_jwt_to(user);
-      res.json({ data });
-    })(req, res, next);
+        const { data } = await issue_jwt_to(user);
+        res.json({ data });
+      },
+    )(req, res, next);
   },
 ]);
 
