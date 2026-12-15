@@ -107,8 +107,7 @@ app.route("/login").post(async (req, res, next) => {
   const { email, password } = req.body;
 
   const user = await prisma.users.findFirst({ where: { email } });
-  if (!user)
-    return next(new UnauthorizedError("User account could not be found."));
+  if (!user) return next(new UnauthorizedError("User account does not exist."));
 
   const match = await bcrypt.compare(password, user.password);
   if (!match) return next(new UnauthorizedError("Incorrect password."));
