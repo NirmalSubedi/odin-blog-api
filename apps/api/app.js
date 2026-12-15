@@ -430,7 +430,17 @@ app.use((error, req, res, next) => {
 
 app.use((error, req, res, next) => {
   if (error.type !== "entity.parse.failed") return next(error);
-  res.status(BAD_REQUEST).json({ data: null, message: "Invalid json body." });
+  res.status(BAD_REQUEST).json({ data: null, message: "Invalid json body." }); // Client passed in incorrectly formatted json.
+});
+
+app.use((error, req, res, next) => {
+  if (error.type !== "entity.too.large") return next(error);
+  res
+    .status(BAD_REQUEST)
+    .json({
+      data: null,
+      message: `Json body exceeded max limit of ${JSON_MAX_LIMIT}.`,
+    });
 });
 
 app.use((error, req, res, next) => {
