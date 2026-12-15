@@ -187,14 +187,14 @@ app
     }
   })
   .delete(async (req, res) => {
-    const { user_id } = req.params;
+    const { user_email } = req.params;
     const payload = { data: null };
 
     try {
       await prisma.users.delete({
-        where: { id: user_id },
+        where: { email: user_email },
       });
-      payload.data = user_id;
+      payload.data = user_email;
       res.status(NO_CONTENT);
     } catch (error) {
       console.error(error);
