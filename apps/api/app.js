@@ -428,6 +428,11 @@ app.use((error, req, res, next) => {
 });
 
 app.use((error, req, res, next) => {
+  if (error.type !== "entity.parse.failed") return next(error);
+  res.status(BAD_REQUEST).json({ data: null, message: "Invalid json body." });
+});
+
+app.use((error, req, res, next) => {
   if (error.status_code !== NOT_FOUND) return next(error);
   res.status(error.status_code).json({ data: null, message: error.message });
 });
