@@ -16,6 +16,7 @@ import {
   UNAUTHORIZED,
 } from "./config.js";
 import { prisma } from "./db/prisma.js";
+import { JsonWebTokenError } from "./errors/JsonWebTokenError.js";
 import { JwtExpiredError } from "./errors/JwtExpiredError.js";
 
 const app = express();
@@ -119,7 +120,9 @@ app.route("/login").post(async (req, res) => {
 
 const check_auth = () => (req, res, next) => {
   passport.authenticate("jwt", { session: false }, (error, user, info) => {
-    res.json({ error, user, info });
+    if (info?.name === "JsonWebTokenError") {
+      return next(new JsonWebTokenError(info.message));
+    }
   })(req, res, next);
 };
 
