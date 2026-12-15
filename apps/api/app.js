@@ -23,7 +23,7 @@ const app = express();
 
 app.use(express.json());
 
-const jwt_strategy = (req, res, next) => {
+const jwt_strategy = () => {
   const options = {
     jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
     secretOrKey: JWT_SECRET,
@@ -34,7 +34,7 @@ const jwt_strategy = (req, res, next) => {
     const now = new Date() / 1000; // unit: seconds
     const is_expired_jwt = jwt.exp <= now;
     if (is_expired_jwt) {
-      return next(new JwtExpiredError("Json web token has expired."));
+      return done(new JwtExpiredError("Json web token has expired."));
     }
 
     const user = await prisma.users.findFirst({
@@ -47,10 +47,7 @@ const jwt_strategy = (req, res, next) => {
   });
 };
 
-app.use((req, res, next) => {
-  passport.use(jwt_strategy(req, res, next));
-  next();
-});
+passport.use(jwt_strategy());
 
 const issue_jwt_to = (user) => {
   return new Promise((resolve, reject) => {
@@ -120,9 +117,14 @@ app.route("/login").post(async (req, res) => {
 
 const check_auth = () => (req, res, next) => {
   passport.authenticate("jwt", { session: false }, (error, user, info) => {
+    if (error) return next(error);
+
+    // Passport-jwt passes jsonwebtoken package errors in info for some reason.
     if (info?.name === "JsonWebTokenError") {
       return next(new JsonWebTokenError(info.message));
     }
+
+    next();
   })(req, res, next);
 };
 
