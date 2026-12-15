@@ -148,7 +148,7 @@ app.route("/users").get(async (req, res, next) => {
 
 app
   .route("/:user_email")
-  .get(async (req, res) => {
+  .get(async (req, res, next) => {
     const { user_email } = req.params;
     const payload = { data: null };
 
@@ -159,8 +159,7 @@ app
 
     const is_user_missing = !payload.data;
     if (is_user_missing) {
-      payload.message = "User not found.";
-      res.status(NOT_FOUND);
+      return next(new NotFoundError("User not found."));
     }
 
     res.json(payload);
