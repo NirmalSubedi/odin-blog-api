@@ -34,7 +34,7 @@ const jwt_strategy = () => {
     if (is_jwt_expired) {
       return req.res
         .status(UNAUTHORIZED)
-        .json({ data: null, message: "JWT has expired." });
+        .json({ data: null, message: "Json web token has expired." });
     }
 
     const user = await prisma.users.findFirst({
@@ -120,7 +120,7 @@ const check_auth = () => {
 };
 
 app.get("/", check_auth(), (req, res) =>
-  res.json({ data: req.user, message: "Authorized via JWT." }),
+  res.json({ data: req.user, message: "Authorized via json web token." }),
 );
 
 app
