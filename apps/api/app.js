@@ -196,12 +196,9 @@ app
       });
       res.json({ data: user });
     } catch (error) {
-      console.error(error);
-
       const is_user_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
-      if (is_user_missing) {
-        return next(new NotFoundError("User not found."));
-      }
+      if (is_user_missing) next(new NotFoundError("User not found."));
+      else next(error);
     }
   });
 
