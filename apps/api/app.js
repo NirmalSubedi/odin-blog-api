@@ -30,8 +30,8 @@ const jwt_strategy = () => {
   };
 
   return new JwtStrategy(options, async (req, jwt, done) => {
-    const is_jwt_expired = jwt.iat <= jwt.exp;
-    if (is_jwt_expired) {
+    const is_expired_jwt = jwt.iat <= jwt.exp;
+    if (is_expired_jwt) {
       return req.res
         .status(UNAUTHORIZED)
         .json({ data: null, message: "Json web token has expired." });
