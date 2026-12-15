@@ -430,7 +430,7 @@ app
   });
 
 app.use((error, req, res, next) => {
-  if (error.name !== "TokenExpiredError") return next(error);
+  if (error.name !== "JwtExpiredError") return next(error);
   res.status(error.status_code).json({ data: null, message: error.message });
 });
 
