@@ -115,8 +115,10 @@ app.route("/login").post(async (req, res) => {
   res.json({ data });
 });
 
-const check_auth = () => {
-  return passport.authenticate("jwt", { session: false });
+const check_auth = () => (req, res, next) => {
+  passport.authenticate("jwt", { session: false }, (error, user, info) => {
+    res.json({ error, user, info });
+  })(req, res, next);
 };
 
 app.get("/", check_auth(), (req, res) =>
