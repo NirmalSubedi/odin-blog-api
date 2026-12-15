@@ -12,7 +12,7 @@ import {
   UNAUTHORIZED,
 } from "./config.js";
 import {
-  check_jwt,
+  check_auth,
   post__login,
   post__signup,
 } from "./controllers/auth_controller.js";
@@ -28,7 +28,7 @@ app.route("/signup").post(post__signup);
 
 app.route("/login").post(post__login);
 
-app.get("/", check_jwt(), (req, res) =>
+app.get("/", check_auth, (req, res) =>
   res.json({ data: req.user, message: "Authorized via json web token." }),
 );
 
