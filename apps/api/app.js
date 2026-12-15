@@ -165,10 +165,13 @@ app
 
     res.json(payload);
   })
-  .put(async (req, res) => {
+  .put(async (req, res, next) => {
     const { user_email } = req.params;
     const updated_user = req.body;
     const payload = { data: null };
+
+    if (!updated_user)
+      return next(new BadRequestError("Missing new user information."));
 
     try {
       payload.data = await prisma.users.update({
