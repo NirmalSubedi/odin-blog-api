@@ -169,26 +169,21 @@ app
   .put(async (req, res, next) => {
     const { user_email } = req.params;
     const updated_user = req.body;
-    const payload = { data: null };
 
     if (!updated_user)
       return next(new BadRequestError("Missing new user information."));
 
     try {
-      payload.data = await prisma.users.update({
+      const data = await prisma.users.update({
         where: { email: user_email },
         data: { ...updated_user },
       });
+      res.json({ data });
     } catch (error) {
-      console.error(error);
-
       // Users record filter keyword not provided.
       const is_user_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
-      if (is_user_missing) {
-        return next(new NotFoundError("User not found."));
-      }
-    } finally {
-      res.json(payload);
+      if (is_user_missing) next(new NotFoundError("User not found."));
+      else next(error);
     }
   })
   .delete(async (req, res) => {
