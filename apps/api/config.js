@@ -24,3 +24,4 @@ export const JWT_EXPIRES_IN = "30 seconds";
 
 // Prisma error codes
 export const UNIQUE_CONSTRAINT_FAIL = "P2002";
+export const MISSING_REQUIRED_FAIL = "P2025";
