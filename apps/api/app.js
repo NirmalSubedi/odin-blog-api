@@ -99,20 +99,15 @@ app.post("/signup", async (req, res, next) => {
   }
 });
 
-app.route("/login").post(async (req, res) => {
+app.route("/login").post(async (req, res, next) => {
   const { email, password } = req.body;
 
   const user = await prisma.users.findFirst({ where: { email } });
   if (!user)
-    return res
-      .status(UNAUTHORIZED)
-      .json({ data: null, message: "No user found." });
+    return next(new UnauthorizedError("No user found with that email."));
 
   const match = await bcrypt.compare(password, user.password);
-  if (!match)
-    return res
-      .status(UNAUTHORIZED)
-      .json({ data: null, message: "Incorrect password." });
+  if (!match) return next(new UnauthorizedError("Incorrect password."));
 
   const { data } = await issue_jwt_to(user);
   res.json({ data });
