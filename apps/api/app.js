@@ -79,16 +79,9 @@ const issue_jwt_to = (user) => {
 passport.use(jwt_strategy());
 
 const local_strategy = () => {
-  const customFields = { usernameField: "email" };
+  const config = { usernameField: "email", session: false };
 
-  return new LocalStrategy(customFields, async (email, password, done) => {
-    if (!email) {
-      return done(new BadRequestError("No user email provided."));
-    }
-    if (!password) {
-      return done(new BadRequestError("No user password provided."));
-    }
-
+  return new LocalStrategy(config, async (email, password, done) => {
     try {
       const user = await prisma.users.findFirst({ where: { email } });
       if (!user)
@@ -107,16 +100,15 @@ passport.use(local_strategy());
 
 app.route("/login").post([
   (req, res, next) => {
-    passport.authenticate(
-      "local",
-      { session: false },
-      async (error, user, info) => {
-        if (error) return next(error);
+    passport.authenticate("local", async (error, user, info) => {
+      if (error) return next(error);
 
-        const { data } = await issue_jwt_to(user);
-        res.json({ data });
-      },
-    )(req, res, next);
+      if (!user)
+        return next(new BadRequestError("User credentials not provided."));
+
+      const { data } = await issue_jwt_to(user);
+      res.json({ data });
+    })(req, res, next);
   },
 ]);
 
