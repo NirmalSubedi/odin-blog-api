@@ -8,6 +8,7 @@ import {
   CONFLICT,
   CREATED,
   INTERNAL_SERVER_ERROR,
+  JSON_MAX_LIMIT,
   JWT_EXPIRES_IN,
   JWT_SECRET,
   MISSING_REQUIRED_DEPENDENCY_FAIL,
@@ -28,7 +29,7 @@ import { UnauthorizedError } from "./errors/UnauthorizedError.js";
 
 const app = express();
 
-app.use(express.json());
+app.use(express.json({ limit: JSON_MAX_LIMIT }));
 
 const jwt_strategy = () => {
   const options = {
