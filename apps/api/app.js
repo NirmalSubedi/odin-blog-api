@@ -427,6 +427,11 @@ app
     }
   });
 
+app.use((error, req, res, next) => {
+  if (error.name !== "JsonWebTokenError") return next(error);
+  res.status(UNAUTHORIZED).json({ data: null, message: error.message });
+});
+
 app.listen(PORT, (error) => {
   if (error) throw error;
 
