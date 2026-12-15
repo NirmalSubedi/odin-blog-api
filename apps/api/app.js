@@ -457,15 +457,14 @@ app.use((error, req, res, next) => {
   res.status(error.status_code).json({ data: null, message: error.message });
 });
 
-export const server_error_handler = (error, req, res, next) => {
+app.use((error, req, res, next) => {
   console.error(error);
-  res
-    .status(error.status_code || INTERNAL_SERVER_ERROR)
-    .json({
-      data: null,
-      message: "Something is wrong with the server. Try again later.",
-    });
-};
+  res.status(error.status_code || INTERNAL_SERVER_ERROR).json({
+    data: null,
+    message: "Something is wrong with the server. Try again later.",
+  });
+});
+
 app.listen(PORT, (error) => {
   if (error) throw error;
 
