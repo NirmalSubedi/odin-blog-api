@@ -192,6 +192,7 @@ app
     try {
       const user = await prisma.users.delete({
         where: { email: user_email },
+        omit: { password: true },
       });
       res.json({ data: user });
     } catch (error) {
