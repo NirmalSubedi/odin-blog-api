@@ -18,6 +18,7 @@ import {
   UNIQUE_CONSTRAINT_FAIL,
 } from "./config.js";
 import { prisma } from "./db/prisma.js";
+import { BadRequestError } from "./errors/BadRequestError.js";
 import { JwtError } from "./errors/JwtError.js";
 import { JwtExpiredError } from "./errors/JwtExpiredError.js";
 import { NotFoundError } from "./errors/NotFoundError.js";
@@ -75,9 +76,7 @@ const issue_jwt_to = (user) => {
 
 app.post("/signup", async (req, res, next) => {
   if (!req.body) {
-    return res
-      .status(BAD_REQUEST)
-      .json({ data: null, message: "No user credentials provided." });
+    return next(new BadRequestError("No user credentials provided."));
   }
 
   let { email, password } = req.body;
