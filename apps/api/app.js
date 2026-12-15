@@ -3,6 +3,7 @@ import express from "express";
 import jwt from "jsonwebtoken";
 import passport from "passport";
 import { ExtractJwt, Strategy as JwtStrategy } from "passport-jwt";
+import { Strategy as LocalStrategy } from "passport-local";
 import {
   BAD_REQUEST,
   CONFLICT,
@@ -55,8 +56,6 @@ const jwt_strategy = () => {
   });
 };
 
-passport.use(jwt_strategy());
-
 const issue_jwt_to = (user) => {
   return new Promise((resolve, reject) => {
     const options = [
@@ -71,11 +70,55 @@ const issue_jwt_to = (user) => {
         return reject(new UnauthorizedError("Failed to sign json web token."));
       }
       resolve({
-        data: { jwt: `Bearer ${token}` },
+        data: { jwt: `Bearer ${token}`, expiresIn: JWT_EXPIRES_IN },
       });
     });
   });
 };
+
+passport.use(jwt_strategy());
+
+const local_strategy = () => {
+  const customFields = { usernameField: "email" };
+
+  return new LocalStrategy(customFields, async (email, password, done) => {
+    if (!email) {
+      return done(new BadRequestError("No user email provided."));
+    }
+    if (!password) {
+      return done(new BadRequestError("No user password provided."));
+    }
+
+    try {
+      const user = await prisma.users.findFirst({ where: { email } });
+      if (!user)
+        return done(new UnauthorizedError("User account does not exist."));
+
+      const match = await bcrypt.compare(password, user.password);
+      if (!match) return done(new UnauthorizedError("Incorrect password."));
+
+      done(null, user);
+    } catch (error) {
+      done(error);
+    }
+  });
+};
+passport.use(local_strategy());
+
+app.route("/login").post([
+  (req, res, next) => {
+    passport.authenticate(
+      "local",
+      { session: false },
+      async (error, user, info) => {
+        if (error) return next(error);
+
+        const { data } = await issue_jwt_to(user);
+        res.json({ data });
+      },
+    )(req, res, next);
+  },
+]);
 
 app.post("/signup", async (req, res, next) => {
   if (!req.body) {
@@ -118,7 +161,7 @@ app.route("/login").post(async (req, res, next) => {
   res.json({ data });
 });
 
-const check_auth = () => (req, res, next) => {
+const check_jwt = () => (req, res, next) => {
   passport.authenticate("jwt", { session: false }, (error, user, info) => {
     if (error) return next(error);
 
@@ -131,7 +174,7 @@ const check_auth = () => (req, res, next) => {
   })(req, res, next);
 };
 
-app.get("/", check_auth(), (req, res) =>
+app.get("/", check_jwt(), (req, res) =>
   res.json({ data: req.user, message: "Authorized via json web token." }),
 );
 
