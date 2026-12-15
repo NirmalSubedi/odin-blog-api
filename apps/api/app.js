@@ -135,15 +135,14 @@ app.get("/", check_auth(), (req, res) =>
 
 app
   .route("/users")
-  .get(async (req, res) => {
+  .get(async (req, res, next) => {
     const payload = { data: null };
 
     payload.data = await prisma.users.findMany({ omit: { password: true } });
 
-    const are_users_missing = !payload.data;
+    const are_users_missing = payload.data.length === 0;
     if (are_users_missing) {
-      payload.message = "Users not found.";
-      res.status(NOT_FOUND);
+      return next(new NotFoundError("Users not found."));
     }
 
     res.json(payload);
