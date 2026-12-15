@@ -19,6 +19,7 @@ import { prisma } from "./db/prisma.js";
 import { JwtError } from "./errors/JwtError.js";
 import { JwtExpiredError } from "./errors/JwtExpiredError.js";
 import { NotFoundError } from "./errors/NotFoundError.js";
+import { UnauthorizedError } from "./errors/UnauthorizedError.js";
 
 const app = express();
 
@@ -73,7 +74,7 @@ const issue_jwt_to = (user) => {
   });
 };
 
-app.post("/signup", async (req, res) => {
+app.post("/signup", async (req, res, next) => {
   if (!req.body) {
     return res
       .status(BAD_REQUEST)
@@ -93,7 +94,7 @@ app.post("/signup", async (req, res) => {
     // Errors: email collision
     console.error(error);
     const { message } = error;
-    res.status(UNAUTHORIZED).json({ data: null, message });
+    next(new UnauthorizedError(message));
   }
 });
 
