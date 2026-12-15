@@ -18,6 +18,7 @@ import {
 import { prisma } from "./db/prisma.js";
 import { JsonWebTokenError } from "./errors/JsonWebTokenError.js";
 import { JwtExpiredError } from "./errors/JwtExpiredError.js";
+import { NotFoundError } from "./errors/NotFoundError.js";
 
 const app = express();
 
@@ -41,7 +42,7 @@ const jwt_strategy = () => {
       where: { id: jwt.sub },
       omit: { password: true },
     });
-    if (!user) return done(null, false, { message: "User not found." });
+    if (!user) return done(new NotFoundError("User not found."));
 
     return done(null, { data: { user, jwt } });
   });
