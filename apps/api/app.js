@@ -16,7 +16,7 @@ import {
   UNAUTHORIZED,
 } from "./config.js";
 import { prisma } from "./db/prisma.js";
-import { TokenExpiredError } from "./errors/TokenExpiredError.js";
+import { JwtExpiredError } from "./errors/JwtExpiredError.js";
 
 const app = express();
 
@@ -33,7 +33,7 @@ const jwt_strategy = (req, res, next) => {
     const now = new Date() / 1000; // unit: seconds
     const is_expired_jwt = jwt.exp <= now;
     if (is_expired_jwt) {
-      return next(new TokenExpiredError("Json web token has expired."));
+      return next(new JwtExpiredError("Json web token has expired."));
     }
 
     const user = await prisma.users.findFirst({

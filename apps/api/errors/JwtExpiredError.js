@@ -1,6 +1,6 @@
 import { UNAUTHORIZED } from "../config.js";
 
-export class TokenExpiredError extends Error {
+export class JwtExpiredError extends Error {
   constructor(message, options) {
     super(message, options);
     this.status_code = UNAUTHORIZED;
