@@ -10,6 +10,7 @@ import {
   INTERNAL_SERVER_ERROR,
   JWT_EXPIRES_IN,
   JWT_SECRET,
+  MISSING_REQUIRED_DEPENDENCY_FAIL,
   NO_CONTENT,
   NOT_FOUND,
   PORT,
@@ -165,19 +166,20 @@ app
     res.json(payload);
   })
   .put(async (req, res) => {
-    const { user_id } = req.params;
+    const { user_email } = req.params;
     const updated_user = req.body;
     const payload = { data: null };
 
     try {
       payload.data = await prisma.users.update({
-        where: { id: user_id },
+        where: { email: user_email },
         data: { ...updated_user },
       });
     } catch (error) {
       console.error(error);
 
-      const is_user_missing = error.message === "";
+      // Users record filter keyword not provided.
+      const is_user_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
       if (is_user_missing) {
         payload.message = "User not found.";
         res.status(NOT_FOUND);
