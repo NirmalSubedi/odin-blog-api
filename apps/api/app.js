@@ -185,8 +185,7 @@ app
       // Users record filter keyword not provided.
       const is_user_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
       if (is_user_missing) {
-        payload.message = "User not found.";
-        res.status(NOT_FOUND);
+        return next(new NotFoundError("User not found."));
       }
     } finally {
       res.json(payload);
@@ -435,12 +434,10 @@ app.use((error, req, res, next) => {
 
 app.use((error, req, res, next) => {
   if (error.type !== "entity.too.large") return next(error);
-  res
-    .status(BAD_REQUEST)
-    .json({
-      data: null,
-      message: `Json body exceeded max limit of ${JSON_MAX_LIMIT}.`,
-    });
+  res.status(BAD_REQUEST).json({
+    data: null,
+    message: `Json body exceeded max limit of ${JSON_MAX_LIMIT}.`,
+  });
 });
 
 app.use((error, req, res, next) => {
