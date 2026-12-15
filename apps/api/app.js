@@ -136,23 +136,6 @@ app.post("/signup", async (req, res, next) => {
   }
 });
 
-app.route("/login").post(async (req, res, next) => {
-  if (!req.body) {
-    return next(new BadRequestError("No user credentials provided."));
-  }
-
-  const { email, password } = req.body;
-
-  const user = await prisma.users.findFirst({ where: { email } });
-  if (!user) return next(new UnauthorizedError("User account does not exist."));
-
-  const match = await bcrypt.compare(password, user.password);
-  if (!match) return next(new UnauthorizedError("Incorrect password."));
-
-  const { data } = await issue_jwt_to(user);
-  res.json({ data });
-});
-
 const check_jwt = () => (req, res, next) => {
   passport.authenticate("jwt", { session: false }, (error, user, info) => {
     if (error) return next(error);
