@@ -454,10 +454,14 @@ app.use((error, req, res, next) => {
 
 app.use((error, req, res, next) => {
   console.error(error);
-  res.status(error.status_code || INTERNAL_SERVER_ERROR).json({
-    data: null,
-    message: "Something is wrong with the server. Try again later.",
-  });
+  res
+    .status(error.status_code || error.statusCode || INTERNAL_SERVER_ERROR)
+    .json({
+      data: null,
+      message:
+        error.statusMessage ||
+        "Something is wrong with the server. Try again later.",
+    });
 });
 
 app.listen(PORT, (error) => {
