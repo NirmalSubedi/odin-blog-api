@@ -149,6 +149,32 @@ app.route("/users").get(async (req, res, next) => {
 });
 
 app
+  .route("/blogs")
+  .get(async (req, res) => {
+    const payload = { data: null };
+
+    payload.data = await prisma.blogs.findMany();
+
+    const are_blogs_missing = !payload.data;
+    if (are_blogs_missing) {
+      payload.message = "Blogs not found.";
+      res.status(NOT_FOUND);
+    }
+
+    res.json(payload);
+  })
+  .post(async (req, res) => {
+    const blog = req.body;
+    const payload = { data: null };
+
+    payload.data = await prisma.blogs.create({
+      data: { ...blog },
+    });
+
+    res.status(CREATED).json(payload);
+  });
+
+app
   .route("/:user_email")
   .get(async (req, res, next) => {
     const { user_email } = req.params;
@@ -201,32 +227,6 @@ app
       if (is_user_missing) next(new NotFoundError("User not found."));
       else next(error);
     }
-  });
-
-app
-  .route("/blogs")
-  .get(async (req, res) => {
-    const payload = { data: null };
-
-    payload.data = await prisma.blogs.findMany();
-
-    const are_blogs_missing = !payload.data;
-    if (are_blogs_missing) {
-      payload.message = "Blogs not found.";
-      res.status(NOT_FOUND);
-    }
-
-    res.json(payload);
-  })
-  .post(async (req, res) => {
-    const blog = req.body;
-    const payload = { data: null };
-
-    payload.data = await prisma.blogs.create({
-      data: { ...blog },
-    });
-
-    res.status(CREATED).json(payload);
   });
 
 app
