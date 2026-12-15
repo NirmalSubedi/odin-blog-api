@@ -429,12 +429,12 @@ app
 
 app.use((error, req, res, next) => {
   if (error.name !== "TokenExpiredError") return next(error);
-  res.status(UNAUTHORIZED).json({ data: null, message: error.message });
+  res.status(error.status_code).json({ data: null, message: error.message });
 });
 
 app.use((error, req, res, next) => {
   if (error.name !== "JsonWebTokenError") return next(error);
-  res.status(UNAUTHORIZED).json({ data: null, message: error.message });
+  res.status(error.status_code).json({ data: null, message: error.message });
 });
 
 app.listen(PORT, (error) => {
