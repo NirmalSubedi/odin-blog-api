@@ -155,7 +155,7 @@ app
 
     payload.data = await prisma.blogs.findMany();
 
-    const are_blogs_missing = !payload.data;
+    const are_blogs_missing = payload.data.length === 0;
     if (are_blogs_missing) {
       payload.message = "Blogs not found.";
       res.status(NOT_FOUND);
