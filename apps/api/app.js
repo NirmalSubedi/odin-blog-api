@@ -14,6 +14,7 @@ import {
   PORT,
   SALT_LENGTH,
   UNAUTHORIZED,
+  UNIQUE_CONSTRAINT_FAIL,
 } from "./config.js";
 import { prisma } from "./db/prisma.js";
 import { JwtError } from "./errors/JwtError.js";
@@ -91,10 +92,15 @@ app.post("/signup", async (req, res, next) => {
     const { data } = await issue_jwt_to(user);
     res.json({ data });
   } catch (error) {
-    // Errors: email collision
-    console.error(error);
-    const { message } = error;
-    next(new UnauthorizedError(message));
+    // Email collision
+    if (error.code === UNIQUE_CONSTRAINT_FAIL) {
+      next(new Error("Email already exists."));
+    } else if (true) {
+      const { message } = error;
+      next(new UnauthorizedError(message));
+    } else {
+      console.error(error);
+    }
   }
 });
 
