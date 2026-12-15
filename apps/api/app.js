@@ -147,13 +147,13 @@ app.route("/users").get(async (req, res, next) => {
 });
 
 app
-  .route("/:user_id")
+  .route("/:user_email")
   .get(async (req, res) => {
-    const { user_id } = req.params;
+    const { user_email } = req.params;
     const payload = { data: null };
 
     payload.data = await prisma.users.findFirst({
-      where: { id: user_id },
+      where: { email: user_email },
       omit: { password: true },
     });
 
