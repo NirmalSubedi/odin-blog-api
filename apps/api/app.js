@@ -30,7 +30,8 @@ const jwt_strategy = () => {
   };
 
   return new JwtStrategy(options, async (req, jwt, done) => {
-    const is_expired_jwt = jwt.iat <= jwt.exp;
+    const now = new Date() / 1000; // unit: seconds
+    const is_expired_jwt = jwt.exp <= now;
     if (is_expired_jwt) {
       return req.res
         .status(UNAUTHORIZED)
