@@ -133,39 +133,18 @@ app.get("/", check_auth(), (req, res) =>
   res.json({ data: req.user, message: "Authorized via json web token." }),
 );
 
-app
-  .route("/users")
-  .get(async (req, res, next) => {
-    const payload = { data: null };
+app.route("/users").get(async (req, res, next) => {
+  const payload = { data: null };
 
-    payload.data = await prisma.users.findMany({ omit: { password: true } });
+  payload.data = await prisma.users.findMany({ omit: { password: true } });
 
-    const are_users_missing = payload.data.length === 0;
-    if (are_users_missing) {
-      return next(new NotFoundError("Users not found."));
-    }
+  const are_users_missing = payload.data.length === 0;
+  if (are_users_missing) {
+    return next(new NotFoundError("Users not found."));
+  }
 
-    res.json(payload);
-  })
-  .post(async (req, res) => {
-    const user = req.body;
-    const payload = { data: null };
-
-    try {
-      payload.data = await prisma.users.create({ data: { ...user } });
-      res.status(CREATED);
-    } catch (error) {
-      console.error(error);
-
-      const is_user_email_collision = error.message === "";
-      if (is_user_email_collision) {
-        payload.message = "Email already exists.";
-        res.status(CONFLICT);
-      }
-    } finally {
-      res.json(payload);
-    }
-  });
+  res.json(payload);
+});
 
 app
   .route("/:user_id")
