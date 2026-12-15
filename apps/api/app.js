@@ -63,10 +63,7 @@ const issue_jwt_to = (user) => {
     jwt.sign(...options, (error, token) => {
       if (error) {
         console.error(error);
-        return reject({
-          data: null,
-          message: "Failed to sign json web token.",
-        });
+        return reject(new UnauthorizedError("Failed to sign json web token."));
       }
       resolve({
         data: { jwt: `Bearer ${token}` },
@@ -95,11 +92,8 @@ app.post("/signup", async (req, res, next) => {
     // Email collision
     if (error.code === UNIQUE_CONSTRAINT_FAIL) {
       next(new Error("Email already exists."));
-    } else if (true) {
-      const { message } = error;
-      next(new UnauthorizedError(message));
     } else {
-      console.error(error);
+      next(error);
     }
   }
 });
