@@ -100,6 +100,10 @@ app.post("/signup", async (req, res, next) => {
 });
 
 app.route("/login").post(async (req, res, next) => {
+  if (!req.body) {
+    return next(new BadRequestError("No user credentials provided."));
+  }
+
   const { email, password } = req.body;
 
   const user = await prisma.users.findFirst({ where: { email } });
