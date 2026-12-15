@@ -450,6 +450,11 @@ app.use((error, req, res, next) => {
   res.status(error.status_code).json({ data: null, message: error.message });
 });
 
+app.use((error, req, res, next) => {
+  if (error.status_code !== UNAUTHORIZED) return next(error);
+  res.status(error.status_code).json({ data: null, message: error.message });
+});
+
 app.listen(PORT, (error) => {
   if (error) throw error;
 
