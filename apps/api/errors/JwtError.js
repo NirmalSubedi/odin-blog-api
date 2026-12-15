@@ -1,6 +1,6 @@
 import { UNAUTHORIZED } from "../config.js";
 
-export class JsonWebTokenError extends Error {
+export class JwtError extends Error {
   constructor(message, options) {
     super(message, options);
     this.status_code = UNAUTHORIZED;

@@ -16,7 +16,7 @@ import {
   UNAUTHORIZED,
 } from "./config.js";
 import { prisma } from "./db/prisma.js";
-import { JsonWebTokenError } from "./errors/JsonWebTokenError.js";
+import { JwtError } from "./errors/JwtError.js";
 import { JwtExpiredError } from "./errors/JwtExpiredError.js";
 import { NotFoundError } from "./errors/NotFoundError.js";
 
@@ -122,7 +122,7 @@ const check_auth = () => (req, res, next) => {
 
     // Passport-jwt passes jsonwebtoken package errors in info for some reason.
     if (info?.name === "JsonWebTokenError") {
-      return next(new JsonWebTokenError(info.message));
+      return next(new JwtError(info.message));
     }
 
     next();
@@ -441,7 +441,7 @@ app.use((error, req, res, next) => {
 });
 
 app.use((error, req, res, next) => {
-  if (error.name !== "JsonWebTokenError") return next(error);
+  if (error.name !== "JwtError") return next(error);
   res.status(error.status_code).json({ data: null, message: error.message });
 });
 
