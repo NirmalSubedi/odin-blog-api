@@ -16,26 +16,24 @@ import {
   UNAUTHORIZED,
 } from "./config.js";
 import { prisma } from "./db/prisma.js";
+import { TokenExpiredError } from "./errors/TokenExpiredError.js";
 
 const app = express();
 
 app.use(express.json());
 
-const jwt_strategy = () => {
+const jwt_strategy = (req, res, next) => {
   const options = {
     jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
     secretOrKey: JWT_SECRET,
     ignoreExpiration: true,
-    passReqToCallback: true,
   };
 
-  return new JwtStrategy(options, async (req, jwt, done) => {
+  return new JwtStrategy(options, async (jwt, done) => {
     const now = new Date() / 1000; // unit: seconds
     const is_expired_jwt = jwt.exp <= now;
     if (is_expired_jwt) {
-      return req.res
-        .status(UNAUTHORIZED)
-        .json({ data: null, message: "Json web token has expired." });
+      return next(new TokenExpiredError("Json web token has expired."));
     }
 
     const user = await prisma.users.findFirst({
@@ -48,7 +46,10 @@ const jwt_strategy = () => {
   });
 };
 
-passport.use(jwt_strategy());
+app.use((req, res, next) => {
+  passport.use(jwt_strategy(req, res, next));
+  next();
+});
 
 const issue_jwt_to = (user) => {
   return new Promise((resolve, reject) => {
