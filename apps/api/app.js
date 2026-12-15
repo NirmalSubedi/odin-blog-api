@@ -188,14 +188,12 @@ app
   })
   .delete(async (req, res, next) => {
     const { user_email } = req.params;
-    const payload = { data: null };
 
     try {
-      await prisma.users.delete({
+      const user = await prisma.users.delete({
         where: { email: user_email },
       });
-      payload.data = user_email;
-      res.status(NO_CONTENT);
+      res.json({ data: user });
     } catch (error) {
       console.error(error);
 
@@ -203,8 +201,6 @@ app
       if (is_user_missing) {
         return next(new NotFoundError("User not found."));
       }
-    } finally {
-      res.json(payload);
     }
   });
 
