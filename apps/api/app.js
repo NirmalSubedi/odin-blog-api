@@ -19,6 +19,7 @@ import {
 } from "./config.js";
 import { prisma } from "./db/prisma.js";
 import { BadRequestError } from "./errors/BadRequestError.js";
+import { ConflictError } from "./errors/ConflictError.js";
 import { JwtError } from "./errors/JwtError.js";
 import { JwtExpiredError } from "./errors/JwtExpiredError.js";
 import { NotFoundError } from "./errors/NotFoundError.js";
@@ -91,7 +92,7 @@ app.post("/signup", async (req, res, next) => {
   } catch (error) {
     // Email collision
     if (error.code === UNIQUE_CONSTRAINT_FAIL) {
-      next(new Error("Email already exists."));
+      next(new ConflictError("Email already exists."));
     } else {
       next(error);
     }
