@@ -186,7 +186,7 @@ app
       else next(error);
     }
   })
-  .delete(async (req, res) => {
+  .delete(async (req, res, next) => {
     const { user_email } = req.params;
     const payload = { data: null };
 
@@ -201,8 +201,7 @@ app
 
       const is_user_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
       if (is_user_missing) {
-        payload.message = "User not found.";
-        res.status(NOT_FOUND);
+        return next(new NotFoundError("User not found."));
       }
     } finally {
       res.json(payload);
