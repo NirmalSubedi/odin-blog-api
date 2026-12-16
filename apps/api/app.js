@@ -67,8 +67,9 @@ app
     res.json(payload);
   })
   .post(async (req, res, next) => {
-    if (!req.body)
+    if (!req.body) {
       return next(new BadRequestError("Blog details not provided."));
+    }
 
     const blog = req.body;
     const payload = { data: null };
@@ -102,8 +103,9 @@ app
     const { user_email } = req.params;
     const updated_user = req.body;
 
-    if (!updated_user)
+    if (!updated_user) {
       return next(new BadRequestError("Missing new user information."));
+    }
 
     try {
       const data = await prisma.users.update({
@@ -115,8 +117,11 @@ app
     } catch (error) {
       // Users record filter keyword not provided.
       const is_user_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
-      if (is_user_missing) next(new NotFoundError("User not found."));
-      else next(error);
+      if (is_user_missing) {
+        next(new NotFoundError("User not found."));
+      } else {
+        next(error);
+      }
     }
   })
   .delete(async (req, res, next) => {
@@ -130,8 +135,11 @@ app
       res.json({ data: user });
     } catch (error) {
       const is_user_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
-      if (is_user_missing) next(new NotFoundError("User not found."));
-      else next(error);
+      if (is_user_missing) {
+        next(new NotFoundError("User not found."));
+      } else {
+        next(error);
+      }
     }
   });
 
