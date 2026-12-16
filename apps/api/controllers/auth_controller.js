@@ -57,7 +57,7 @@ const jwt_strategy = () => {
     });
     if (!user) return done(new NotFoundError("User not found."));
 
-    return done(null, { data: { user, jwt } });
+    return done(null, user);
   });
 };
 
@@ -72,6 +72,7 @@ export const check_auth = (req, res, next) => {
       return next(new JwtError(info.message));
     }
 
+    req.user = user;
     next();
   })(req, res, next);
 };
