@@ -304,7 +304,29 @@ app
 
 app.use((error, req, res, next) => {
   if (error.name !== "JwtExpiredError") return next(error);
-  res.status(error.status_code).json({ data: null, message: error.message });
+
+  let message = error.message;
+  switch (error.message) {
+    case "invalid token":
+      message = "invalid token - The header or payload could not be parsed.";
+      break;
+
+    case "jwt malformed":
+      message =
+        "jwt malformed - The token does not have three components (delimited by a .)";
+      break;
+
+    case "jwt signature is required":
+      message =
+        "jwt signature is required - The token is missing its signature.";
+      break;
+
+    case "invalid signature":
+      message = "invalid signature - The signature does not match.";
+      break;
+  }
+
+  res.status(error.status_code).json({ data: null, message });
 });
 
 app.use((error, req, res, next) => {
