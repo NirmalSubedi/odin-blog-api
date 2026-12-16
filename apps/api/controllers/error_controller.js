@@ -48,9 +48,17 @@ export const json_parse_fail_handler = (error, req, res, next) => {
 
 export const json_limit_handler = (error, req, res, next) => {
   if (error.type !== "entity.too.large") return next(error);
+
+  let { length } = error;
+  if (length < 1e3) {
+    length = `${length}b`;
+  } else if (length < 1e6) {
+    length = `${length}kb`;
+  }
+
   res.status(BAD_REQUEST).json({
     data: null,
-    message: `Json body exceeded max limit of ${JSON_MAX_LIMIT}.`,
+    message: `Json body (${length}) exceeded max limit of ${JSON_MAX_LIMIT}.`,
   });
 };
 
