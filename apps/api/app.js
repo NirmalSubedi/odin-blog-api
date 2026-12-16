@@ -1,15 +1,11 @@
 import express from "express";
 import {
-  BAD_REQUEST,
-  CONFLICT,
   CREATED,
-  INTERNAL_SERVER_ERROR,
   JSON_MAX_LIMIT,
   MISSING_REQUIRED_DEPENDENCY_FAIL,
   NO_CONTENT,
   NOT_FOUND,
   PORT,
-  UNAUTHORIZED,
 } from "./config.js";
 import {
   check_auth,
