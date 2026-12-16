@@ -22,6 +22,7 @@ import {
   not_found_handler,
   server_error_handler,
 } from "./controllers/error_controller.js";
+import { missing_resource_response } from "./controllers/global_controller.js";
 import { prisma } from "./db/prisma.js";
 import { BadRequestError } from "./errors/BadRequestError.js";
 import { NotFoundError } from "./errors/NotFoundError.js";
@@ -307,6 +308,8 @@ app
       res.json(payload);
     }
   });
+
+app.use(missing_resource_response);
 
 app.use(expired_jwt_handler);
 app.use(jwt_handler);
