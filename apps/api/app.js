@@ -66,7 +66,7 @@ app
 
     res.json(payload);
   })
-  .post(async (req, res, next) => {
+  .post(auth_user, async (req, res, next) => {
     if (!req.body) {
       return next(new BadRequestError("Blog details not provided."));
     }
@@ -75,7 +75,7 @@ app
     const payload = { data: null };
 
     payload.data = await prisma.blogs.create({
-      data: { ...blog },
+      data: { ...blog, author_id: req.user.id },
     });
 
     res.status(CREATED).json(payload);
