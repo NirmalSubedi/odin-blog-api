@@ -314,7 +314,9 @@ app.use((error, req, res, next) => {
 
 app.use((error, req, res, next) => {
   if (error.type !== "entity.parse.failed") return next(error);
-  res.status(BAD_REQUEST).json({ data: null, message: "Invalid json body." }); // Client passed in incorrectly formatted json.
+  res
+    .status(BAD_REQUEST)
+    .json({ data: null, message: "Incorrectly formatted json body." });
 });
 
 app.use((error, req, res, next) => {
