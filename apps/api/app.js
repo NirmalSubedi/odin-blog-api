@@ -8,7 +8,7 @@ import {
   PORT,
 } from "./config.js";
 import {
-  check_auth,
+  auth_user,
   post__login,
   post__signup,
 } from "./controllers/auth_controller.js";
@@ -35,8 +35,8 @@ app.route("/signup").post(post__signup);
 
 app.route("/login").post(post__login);
 
-app.get("/", check_auth, (req, res) =>
-  res.json({ data: req.user, message: "Authorized via json web token." }),
+app.get("/", auth_user, (req, res) =>
+  res.json({ data: req.user, message: "Authenticated via json web token." }),
 );
 
 app.route("/users").get(async (req, res, next) => {

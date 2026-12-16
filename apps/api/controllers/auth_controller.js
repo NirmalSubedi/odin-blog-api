@@ -63,7 +63,7 @@ const jwt_strategy = () => {
 
 passport.use(jwt_strategy());
 
-export const check_auth = (req, res, next) => {
+export const auth_user = (req, res, next) => {
   passport.authenticate("jwt", { session: false }, (error, user, info) => {
     if (error) return next(error);
 
