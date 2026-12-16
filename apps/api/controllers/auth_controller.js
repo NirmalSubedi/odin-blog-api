@@ -55,7 +55,9 @@ const jwt_strategy = () => {
       where: { id: jwt.sub },
       omit: { password: true },
     });
-    if (!user) return done(new NotFoundError("User not found."));
+    if (!user) {
+      return done(new NotFoundError("User not found."));
+    }
 
     return done(null, user);
   });
@@ -65,7 +67,9 @@ passport.use(jwt_strategy());
 
 export const auth_user = (req, res, next) => {
   passport.authenticate("jwt", { session: false }, (error, user, info) => {
-    if (error) return next(error);
+    if (error) {
+      return next(error);
+    }
 
     // Passport-jwt passes jsonwebtoken package errors in info for some reason.
     if (info?.name === "JsonWebTokenError") {
@@ -107,11 +111,14 @@ const local_strategy = () => {
   return new LocalStrategy(config, async (email, password, done) => {
     try {
       const user = await prisma.users.findFirst({ where: { email } });
-      if (!user)
+      if (!user) {
         return done(new UnauthorizedError("User account does not exist."));
+      }
 
       const match = await bcrypt.compare(password, user.password);
-      if (!match) return done(new UnauthorizedError("Incorrect password."));
+      if (!match) {
+        return done(new UnauthorizedError("Incorrect password."));
+      }
 
       done(null, user);
     } catch (error) {
