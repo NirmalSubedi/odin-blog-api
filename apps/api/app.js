@@ -66,7 +66,10 @@ app
 
     res.json(payload);
   })
-  .post(async (req, res) => {
+  .post(async (req, res, next) => {
+    if (!req.body)
+      return next(new BadRequestError("Blog details not provided."));
+
     const blog = req.body;
     const payload = { data: null };
 
