@@ -72,7 +72,7 @@ export const auth_user = (req, res, next) => {
     }
 
     // Passport-jwt passes jsonwebtoken package errors in info for some reason.
-    if (info?.name === "JsonWebTokenError") {
+    if (info?.name?.endsWith("Error")) {
       return next(new JwtError(info.message));
     }
 

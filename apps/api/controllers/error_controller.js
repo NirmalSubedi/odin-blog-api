@@ -17,6 +17,10 @@ export const jwt_handler = (error, req, res, next) => {
 
   let message = error.message;
   switch (error.message) {
+    case "No auth token":
+      message = "No auth token - Json web token is missing.";
+      break;
+
     case "invalid token":
       message = "invalid token - The header or payload could not be parsed.";
       break;
