@@ -9,6 +9,11 @@ import {
 
 export const expired_jwt_handler = (error, req, res, next) => {
   if (error.name !== "JwtExpiredError") return next(error);
+  res.status(error.status_code).json({ data: null, message: error.message });
+};
+
+export const jwt_handler = (error, req, res, next) => {
+  if (error.name !== "JwtError") return next(error);
 
   let message = error.message;
   switch (error.message) {
@@ -32,11 +37,6 @@ export const expired_jwt_handler = (error, req, res, next) => {
   }
 
   res.status(error.status_code).json({ data: null, message });
-};
-
-export const jwt_handler = (error, req, res, next) => {
-  if (error.name !== "JwtError") return next(error);
-  res.status(error.status_code).json({ data: null, message: error.message });
 };
 
 export const json_parse_fail_handler = (error, req, res, next) => {
