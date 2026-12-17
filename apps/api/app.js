@@ -45,12 +45,16 @@ app.route("/signup").post(
     const errors = validationResult(req);
 
     if (!errors.isEmpty()) {
-      const { errors_format } = req.query;
+      const { errors_format, only_first_error } = req.query;
+      const first_only = only_first_error === "true";
 
       res.status(BAD_REQUEST).json({
         data: null,
         message: "Errors encountered during signup.",
-        errors: errors_format === "map" ? errors.mapped() : errors.array(),
+        errors:
+          errors_format === "map"
+            ? errors.mapped()
+            : errors.array({ onlyFirstError: first_only }),
       });
     } else {
       next();
