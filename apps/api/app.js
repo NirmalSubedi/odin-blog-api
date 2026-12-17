@@ -88,10 +88,9 @@ app
     reject_errors_for("blog creation"),
     async (req, res, next) => {
       const blog = matchedData(req);
-      const payload = { data: null };
       const { post_blog } = req.query;
 
-      payload.data = await prisma.blogs.create({
+      const data = await prisma.blogs.create({
         data: {
           ...blog,
           author_id: req.user.id,
@@ -99,7 +98,7 @@ app
         },
       });
 
-      res.status(CREATED).json(payload);
+      res.status(CREATED).json({ data });
     },
   );
 
