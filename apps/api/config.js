@@ -18,11 +18,15 @@ export const NOT_FOUND = 404;
 export const CONFLICT = 409;
 export const INTERNAL_SERVER_ERROR = 500;
 
+// Prisma error codes
+export const UNIQUE_CONSTRAINT_FAIL = "P2002";
+export const MISSING_REQUIRED_DEPENDENCY_FAIL = "P2025";
+
 // Server values
 export const SALT_LENGTH = 10;
 export const JWT_EXPIRES_IN = "1 day";
 export const JSON_MAX_LIMIT = "100kb"; // Default value of express
 
-// Prisma error codes
-export const UNIQUE_CONSTRAINT_FAIL = "P2002";
-export const MISSING_REQUIRED_DEPENDENCY_FAIL = "P2025";
+// Form constraints
+export const TITLE_MAX_LENGTH = 250;
+export const CONTENT_MAX_LENGTH = 5000;
