@@ -27,6 +27,7 @@ import {
 } from "./controllers/error_controller.js";
 import { missing_resource_response } from "./controllers/global_controller.js";
 import {
+  check_login,
   check_new_blog,
   check_signup,
 } from "./controllers/validate_controller.js";
@@ -58,7 +59,25 @@ app.route("/signup").post(
   post__signup,
 );
 
-app.route("/login").post(post__login);
+app.route("/login").post(
+  check_login,
+  (req, res, next) => {
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+      const { errors_format } = req.query;
+
+      res.status(BAD_REQUEST).json({
+        data: null,
+        message: "Errors encountered during login.",
+        errors: errors_format === "map" ? errors.mapped() : errors.array(),
+      });
+    } else {
+      next();
+    }
+  },
+  post__login,
+);
 
 app.get("/", auth_user, (req, res) =>
   res.json({ data: req.user, message: "Authenticated via json web token." }),
