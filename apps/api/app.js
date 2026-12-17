@@ -81,7 +81,7 @@ app
 
         res.status(BAD_REQUEST).json({
           data: null,
-          message: "Blog could not be created.",
+          message: "Errors encountered during blog creation.",
           errors: errors_format === "map" ? errors.mapped() : errors.array(),
         });
       } else {
