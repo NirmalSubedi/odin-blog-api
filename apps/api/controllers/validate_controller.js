@@ -70,3 +70,8 @@ export const check_signup = [
     )
     .withMessage("Confirm password must match password."),
 ];
+
+export const check_login = [
+  get_email_field_chain(),
+  get_password_field_chain(),
+];
