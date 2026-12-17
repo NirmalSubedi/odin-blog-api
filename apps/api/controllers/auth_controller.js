@@ -11,7 +11,6 @@ import {
   UNIQUE_CONSTRAINT_FAIL,
 } from "../config.js";
 import { prisma } from "../db/prisma.js";
-import { BadRequestError } from "../errors/BadRequestError.js";
 import { ConflictError } from "../errors/ConflictError.js";
 import { JwtError } from "../errors/JwtError.js";
 import { JwtExpiredError } from "../errors/JwtExpiredError.js";
