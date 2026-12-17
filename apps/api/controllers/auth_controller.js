@@ -70,7 +70,7 @@ export const auth_user = (req, res, next) => {
     }
 
     if (info) {
-      console.log(import.meta.url, `At auth_user, Unaccounted info: `, {
+      console.warn(import.meta.url, `At auth_user, Unaccounted info: `, {
         info,
       });
     }
