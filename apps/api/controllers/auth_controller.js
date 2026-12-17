@@ -124,8 +124,20 @@ export const post__login = (req, res, next) => {
         return next(error);
       }
 
-      const { data } = await issue_jwt_to(user);
-      res.json({ data });
+      try {
+        if (user) {
+          const { data } = await issue_jwt_to(user);
+          res.json({ data });
+        } else {
+          next(
+            UnauthorizedError(
+              "Unable to log in user, since user data is missing.",
+            ),
+          );
+        }
+      } catch (error) {
+        res.json({ data: null, message: error.message });
+      }
     },
   )(req, res, next);
 };
