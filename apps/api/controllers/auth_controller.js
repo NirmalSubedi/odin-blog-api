@@ -1,4 +1,5 @@
 import bcrypt from "bcrypt";
+import { matchedData } from "express-validator";
 import jwt from "jsonwebtoken";
 import passport from "passport";
 import { ExtractJwt, Strategy as JwtStrategy } from "passport-jwt";
@@ -90,12 +91,10 @@ export const auth_user = (req, res, next) => {
 };
 
 export const post__signup = async (req, res, next) => {
-  if (!req.body) {
-    return next(new BadRequestError("No user credentials provided."));
-  }
+  let { email, password } = matchedData(req);
 
-  let { email, password } = req.body;
   password = await bcrypt.hash(password, SALT_LENGTH);
+
   try {
     const user = await prisma.users.create({
       data: { email, password },
