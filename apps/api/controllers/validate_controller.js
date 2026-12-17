@@ -2,7 +2,17 @@ import { body } from "express-validator";
 
 const empty_error = "must be filled";
 
-const check_new_blog = [
-  body("title").trim().notEmpty().withMessage(`title ${empty_error}`),
-  body("content").trim().notEmpty().withMessage(`content ${empty_error}`),
+export const check_new_blog = [
+  body("title")
+    .trim()
+    .notEmpty()
+    .withMessage(`Title ${empty_error}`)
+    .isLength({ max: TITLE_MAX_LENGTH })
+    .withMessage(`Title must not exceed ${TITLE_MAX_LENGTH} characters.`),
+  body("content")
+    .trim()
+    .notEmpty()
+    .withMessage(`Content ${empty_error}`)
+    .isLength({ max: CONTENT_MAX_LENGTH })
+    .withMessage(`Content must not exceed ${CONTENT_MAX_LENGTH} characters.`),
 ];
