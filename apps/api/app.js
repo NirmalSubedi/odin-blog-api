@@ -1,5 +1,7 @@
 import express from "express";
+import { matchedData, validationResult } from "express-validator";
 import {
+  BAD_REQUEST,
   CREATED,
   JSON_MAX_LIMIT,
   MISSING_REQUIRED_DEPENDENCY_FAIL,
@@ -24,6 +26,7 @@ import {
   unauthorized_handler,
 } from "./controllers/error_controller.js";
 import { missing_resource_response } from "./controllers/global_controller.js";
+import { check_new_blog } from "./controllers/validate_controller.js";
 import { prisma } from "./db/prisma.js";
 import { BadRequestError } from "./errors/BadRequestError.js";
 import { NotFoundError } from "./errors/NotFoundError.js";
@@ -67,20 +70,30 @@ app
 
     res.json(payload);
   })
-  .post(auth_user, async (req, res, next) => {
-    if (!req.body) {
-      return next(new BadRequestError("Blog details not provided."));
-    }
+  .post(
+    auth_user,
+    check_new_blog,
+    (req, res, next) => {
+      const { errors } = validationResult(req);
+      if (errors.length > 0) {
+        res
+          .status(BAD_REQUEST)
+          .json({ data: null, message: "Blog could not be created.", errors });
+      } else {
+        next();
+      }
+    },
+    async (req, res, next) => {
+      const blog = matchedData(req);
+      const payload = { data: null };
 
-    const blog = req.body;
-    const payload = { data: null };
+      payload.data = await prisma.blogs.create({
+        data: { ...blog, author_id: req.user.id },
+      });
 
-    payload.data = await prisma.blogs.create({
-      data: { ...blog, author_id: req.user.id },
-    });
-
-    res.status(CREATED).json(payload);
-  });
+      res.status(CREATED).json(payload);
+    },
+  );
 
 app
   .route("/:user_email")
