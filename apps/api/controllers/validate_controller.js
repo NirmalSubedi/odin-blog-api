@@ -1,5 +1,6 @@
-import { body } from "express-validator";
+import { body, validationResult } from "express-validator";
 import {
+  BAD_REQUEST,
   CONTENT_MAX_LENGTH,
   EMAIL_MAX_LENGTH,
   PASSWORD_MAX_LENGTH,
@@ -12,6 +13,26 @@ import {
 } from "../config.js";
 
 const empty_error = "must be filled";
+
+export const reject_errors_for = (action) => (req, res, next) => {
+  const errors = validationResult(req);
+
+  if (!errors.isEmpty()) {
+    const { errors_format, only_first_error } = req.query;
+    const first_only = only_first_error === "true";
+
+    res.status(BAD_REQUEST).json({
+      data: null,
+      message: `Errors encountered during ${action}.`,
+      errors:
+        errors_format === "map"
+          ? errors.mapped()
+          : errors.array({ onlyFirstError: first_only }),
+    });
+  } else {
+    next();
+  }
+};
 
 const get_email_field_chain = () =>
   body("email")

@@ -30,6 +30,7 @@ import {
   check_login,
   check_new_blog,
   check_signup,
+  reject_errors_for,
 } from "./controllers/validate_controller.js";
 import { prisma } from "./db/prisma.js";
 import { BadRequestError } from "./errors/BadRequestError.js";
@@ -38,26 +39,6 @@ import { NotFoundError } from "./errors/NotFoundError.js";
 const app = express();
 
 app.use(express.json({ limit: JSON_MAX_LIMIT }));
-
-const reject_errors_for = (action) => (req, res, next) => {
-  const errors = validationResult(req);
-
-  if (!errors.isEmpty()) {
-    const { errors_format, only_first_error } = req.query;
-    const first_only = only_first_error === "true";
-
-    res.status(BAD_REQUEST).json({
-      data: null,
-      message: `Errors encountered during ${action}.`,
-      errors:
-        errors_format === "map"
-          ? errors.mapped()
-          : errors.array({ onlyFirstError: first_only }),
-    });
-  } else {
-    next();
-  }
-};
 
 app
   .route("/signup")
