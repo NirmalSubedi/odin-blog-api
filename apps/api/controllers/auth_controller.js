@@ -145,10 +145,6 @@ export const post__login = (req, res, next) => {
         return next(error);
       }
 
-      if (!user) {
-        return next(new BadRequestError("User credentials not provided."));
-      }
-
       const { data } = await issue_jwt_to(user);
       res.json({ data });
     },
