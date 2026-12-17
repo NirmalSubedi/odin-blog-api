@@ -57,3 +57,16 @@ export const check_new_blog = [
     .isLength({ max: CONTENT_MAX_LENGTH })
     .withMessage(`Content must not exceed ${CONTENT_MAX_LENGTH} characters.`),
 ];
+
+export const check_signup = [
+  get_email_field_chain(),
+  get_password_field_chain(),
+  body("confirm_password")
+    .trim()
+    .notEmpty()
+    .withMessage(`Confirm password ${empty_error}`)
+    .custom(
+      (confirm_password, { req }) => req.body.password === confirm_password,
+    )
+    .withMessage("Confirm password must match password."),
+];
