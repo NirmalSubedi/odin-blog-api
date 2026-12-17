@@ -26,7 +26,10 @@ import {
   unauthorized_handler,
 } from "./controllers/error_controller.js";
 import { missing_resource_response } from "./controllers/global_controller.js";
-import { check_new_blog } from "./controllers/validate_controller.js";
+import {
+  check_new_blog,
+  check_signup,
+} from "./controllers/validate_controller.js";
 import { prisma } from "./db/prisma.js";
 import { BadRequestError } from "./errors/BadRequestError.js";
 import { NotFoundError } from "./errors/NotFoundError.js";
@@ -35,7 +38,25 @@ const app = express();
 
 app.use(express.json({ limit: JSON_MAX_LIMIT }));
 
-app.route("/signup").post(post__signup);
+app.route("/signup").post(
+  check_signup,
+  (req, res, next) => {
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+      const { errors_format } = req.query;
+
+      res.status(BAD_REQUEST).json({
+        data: null,
+        message: "Errors encountered during signup.",
+        errors: errors_format === "map" ? errors.mapped() : errors.array(),
+      });
+    } else {
+      next();
+    }
+  },
+  post__signup,
+);
 
 app.route("/login").post(post__login);
 
