@@ -103,68 +103,6 @@ app
   );
 
 app
-  .route("users/:user_email")
-  .get(async (req, res, next) => {
-    const { user_email } = req.params;
-    const payload = { data: null };
-
-    payload.data = await prisma.users.findFirst({
-      where: { email: user_email },
-      omit: { password: true },
-    });
-
-    const is_user_missing = !payload.data;
-    if (is_user_missing) {
-      return next(new NotFoundError("User not found."));
-    }
-
-    res.json(payload);
-  })
-  .put(async (req, res, next) => {
-    const { user_email } = req.params;
-    const updated_user = req.body;
-
-    if (!updated_user) {
-      return next(new BadRequestError("Missing new user information."));
-    }
-
-    try {
-      const data = await prisma.users.update({
-        where: { email: user_email },
-        data: { ...updated_user },
-        omit: { password: true },
-      });
-      res.json({ data });
-    } catch (error) {
-      // Users record filter keyword not provided.
-      const is_user_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
-      if (is_user_missing) {
-        next(new NotFoundError("User not found."));
-      } else {
-        next(error);
-      }
-    }
-  })
-  .delete(async (req, res, next) => {
-    const { user_email } = req.params;
-
-    try {
-      const user = await prisma.users.delete({
-        where: { email: user_email },
-        omit: { password: true },
-      });
-      res.json({ data: user });
-    } catch (error) {
-      const is_user_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
-      if (is_user_missing) {
-        next(new NotFoundError("User not found."));
-      } else {
-        next(error);
-      }
-    }
-  });
-
-app
   .route("/blogs/:blog_id")
   .get(async (req, res) => {
     const { blog_id } = req.params;
@@ -338,6 +276,68 @@ app
       }
     } finally {
       res.json(payload);
+    }
+  });
+
+app
+  .route("users/:user_email")
+  .get(async (req, res, next) => {
+    const { user_email } = req.params;
+    const payload = { data: null };
+
+    payload.data = await prisma.users.findFirst({
+      where: { email: user_email },
+      omit: { password: true },
+    });
+
+    const is_user_missing = !payload.data;
+    if (is_user_missing) {
+      return next(new NotFoundError("User not found."));
+    }
+
+    res.json(payload);
+  })
+  .put(async (req, res, next) => {
+    const { user_email } = req.params;
+    const updated_user = req.body;
+
+    if (!updated_user) {
+      return next(new BadRequestError("Missing new user information."));
+    }
+
+    try {
+      const data = await prisma.users.update({
+        where: { email: user_email },
+        data: { ...updated_user },
+        omit: { password: true },
+      });
+      res.json({ data });
+    } catch (error) {
+      // Users record filter keyword not provided.
+      const is_user_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
+      if (is_user_missing) {
+        next(new NotFoundError("User not found."));
+      } else {
+        next(error);
+      }
+    }
+  })
+  .delete(async (req, res, next) => {
+    const { user_email } = req.params;
+
+    try {
+      const user = await prisma.users.delete({
+        where: { email: user_email },
+        omit: { password: true },
+      });
+      res.json({ data: user });
+    } catch (error) {
+      const is_user_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
+      if (is_user_missing) {
+        next(new NotFoundError("User not found."));
+      } else {
+        next(error);
+      }
     }
   });
 
