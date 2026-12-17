@@ -104,7 +104,7 @@ app
   );
 
 app
-  .route("/:user_email")
+  .route("users/:user_email")
   .get(async (req, res, next) => {
     const { user_email } = req.params;
     const payload = { data: null };
