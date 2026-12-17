@@ -89,9 +89,14 @@ app
     async (req, res, next) => {
       const blog = matchedData(req);
       const payload = { data: null };
+      const { post_blog } = req.query;
 
       payload.data = await prisma.blogs.create({
-        data: { ...blog, author_id: req.user.id },
+        data: {
+          ...blog,
+          author_id: req.user.id,
+          posted_at: post_blog === "true" ? new Date() : null,
+        },
       });
 
       res.status(CREATED).json(payload);
