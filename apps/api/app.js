@@ -1,7 +1,6 @@
 import express from "express";
-import { matchedData, validationResult } from "express-validator";
+import { matchedData } from "express-validator";
 import {
-  BAD_REQUEST,
   CREATED,
   JSON_MAX_LIMIT,
   MISSING_REQUIRED_DEPENDENCY_FAIL,
@@ -30,6 +29,7 @@ import {
   check_login,
   check_new_blog,
   check_signup,
+  check_signup_email_collision,
   reject_errors_for,
 } from "./controllers/validate_controller.js";
 import { prisma } from "./db/prisma.js";
@@ -42,7 +42,12 @@ app.use(express.json({ limit: JSON_MAX_LIMIT }));
 
 app
   .route("/signup")
-  .post(check_signup, reject_errors_for("signup"), post__signup);
+  .post(
+    check_signup,
+    check_signup_email_collision,
+    reject_errors_for("signup"),
+    post__signup,
+  );
 
 app.route("/login").post(check_login, reject_errors_for("login"), post__login);
 

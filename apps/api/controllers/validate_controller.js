@@ -1,4 +1,5 @@
-import { body, validationResult } from "express-validator";
+import bcrypt from "bcrypt";
+import { body, matchedData, validationResult } from "express-validator";
 import {
   BAD_REQUEST,
   CONTENT_MAX_LENGTH,
@@ -9,8 +10,12 @@ import {
   PASSWORD_MIN_NUMBERS,
   PASSWORD_MIN_SYMBOLS,
   PASSWORD_MIN_UPPER_CASE,
+  SALT_LENGTH,
   TITLE_MAX_LENGTH,
+  UNIQUE_CONSTRAINT_FAIL,
 } from "../config.js";
+import { prisma } from "../db/prisma.js";
+import { ConflictError } from "../errors/ConflictError.js";
 
 const empty_error = "must be filled";
 
@@ -90,6 +95,29 @@ export const check_signup = [
       (confirm_password, { req }) => req.body.password === confirm_password,
     )
     .withMessage("Confirm password must match password."),
+];
+
+export const check_signup_email_collision = [
+  body("email").custom(async (_, { req }) => {
+    const errors = validationResult(req);
+    const has_errors = !errors.isEmpty();
+    if (has_errors) return true; // Optimization: skipping heavy tasks (e.g., db query & cryptographic hash) below to speed up response time.
+
+    let { email, password } = matchedData(req);
+    password = await bcrypt.hash(password, SALT_LENGTH);
+
+    try {
+      const user = await prisma.users.create({
+        data: { email, password },
+      });
+      req.user = user;
+    } catch (error) {
+      // Email collision
+      if (error.code === UNIQUE_CONSTRAINT_FAIL) {
+        throw new ConflictError("Email already exists.");
+      } else throw error;
+    }
+  }),
 ];
 
 export const check_login = [

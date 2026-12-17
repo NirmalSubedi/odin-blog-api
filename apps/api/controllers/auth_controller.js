@@ -1,17 +1,10 @@
 import bcrypt from "bcrypt";
-import { matchedData } from "express-validator";
 import jwt from "jsonwebtoken";
 import passport from "passport";
 import { ExtractJwt, Strategy as JwtStrategy } from "passport-jwt";
 import { Strategy as LocalStrategy } from "passport-local";
-import {
-  JWT_EXPIRES_IN,
-  JWT_SECRET,
-  SALT_LENGTH,
-  UNIQUE_CONSTRAINT_FAIL,
-} from "../config.js";
+import { JWT_EXPIRES_IN, JWT_SECRET } from "../config.js";
 import { prisma } from "../db/prisma.js";
-import { ConflictError } from "../errors/ConflictError.js";
 import { JwtError } from "../errors/JwtError.js";
 import { JwtExpiredError } from "../errors/JwtExpiredError.js";
 import { NotFoundError } from "../errors/NotFoundError.js";
@@ -90,24 +83,11 @@ export const auth_user = (req, res, next) => {
 };
 
 export const post__signup = async (req, res, next) => {
-  let { email, password } = matchedData(req);
-
-  password = await bcrypt.hash(password, SALT_LENGTH);
-
   try {
-    const user = await prisma.users.create({
-      data: { email, password },
-    });
-
-    const { data } = await issue_jwt_to(user);
+    const { data } = await issue_jwt_to(req.user);
     res.json({ data });
   } catch (error) {
-    // Email collision
-    if (error.code === UNIQUE_CONSTRAINT_FAIL) {
-      next(new ConflictError("Email already exists."));
-    } else {
-      next(error);
-    }
+    next(error);
   }
 };
 
