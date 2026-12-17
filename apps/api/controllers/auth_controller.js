@@ -76,8 +76,16 @@ export const auth_user = (req, res, next) => {
       return next(new JwtError(info.message));
     }
 
-    req.user = user;
-    next();
+    if (info) {
+      console.log("Unaccounted info: ", { info });
+    }
+
+    if (user) {
+      req.user = user;
+      next();
+    } else {
+      next(new UnauthorizedError("User account could not be authenticated."));
+    }
   })(req, res, next);
 };
 
