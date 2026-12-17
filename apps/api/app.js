@@ -210,7 +210,7 @@ app
   });
 
 app
-  .route("/:blog_id/:comment_id")
+  .route("/comments/:comment_id")
   .put(async (req, res) => {
     const { blog_id, comment_id } = req.params;
     const updated_blog_comment = req.body;
