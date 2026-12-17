@@ -21,6 +21,7 @@ import {
   jwt_handler,
   not_found_handler,
   server_error_handler,
+  unauthorized_handler,
 } from "./controllers/error_controller.js";
 import { missing_resource_response } from "./controllers/global_controller.js";
 import { prisma } from "./db/prisma.js";
@@ -327,6 +328,7 @@ app.use(jwt_handler);
 app.use(json_parse_fail_handler);
 app.use(json_limit_handler);
 app.use(not_found_handler);
+app.use(unauthorized_handler);
 app.use(bad_request_handler);
 app.use(conflict_handler);
 app.use(server_error_handler);
