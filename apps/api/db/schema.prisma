@@ -21,7 +21,7 @@ model blogs {
   id        Int        @id @default(autoincrement())
   title     String
   content   String
-  author    users      @relation(fields: [author_id], references: [id])
+  author    users      @relation(fields: [author_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
   author_id String
   comments  comments[]
   edited_at DateTime?  @db.Timestamptz
@@ -33,7 +33,7 @@ model comments {
   text      String
   blog      blogs    @relation(fields: [blog_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   blog_id   Int
-  reader    users    @relation(fields: [reader_id], references: [id])
+  reader    users    @relation(fields: [reader_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
   reader_id String
   posted_at DateTime @default(now()) @db.Timestamptz
 }
