@@ -39,49 +39,31 @@ const app = express();
 
 app.use(express.json({ limit: JSON_MAX_LIMIT }));
 
-app.route("/signup").post(
-  check_signup,
-  (req, res, next) => {
-    const errors = validationResult(req);
+const reject_errors_for = (action) => (req, res, next) => {
+  const errors = validationResult(req);
 
-    if (!errors.isEmpty()) {
-      const { errors_format, only_first_error } = req.query;
-      const first_only = only_first_error === "true";
+  if (!errors.isEmpty()) {
+    const { errors_format, only_first_error } = req.query;
+    const first_only = only_first_error === "true";
 
-      res.status(BAD_REQUEST).json({
-        data: null,
-        message: "Errors encountered during signup.",
-        errors:
-          errors_format === "map"
-            ? errors.mapped()
-            : errors.array({ onlyFirstError: first_only }),
-      });
-    } else {
-      next();
-    }
-  },
-  post__signup,
-);
+    res.status(BAD_REQUEST).json({
+      data: null,
+      message: `Errors encountered during ${action}.`,
+      errors:
+        errors_format === "map"
+          ? errors.mapped()
+          : errors.array({ onlyFirstError: first_only }),
+    });
+  } else {
+    next();
+  }
+};
 
-app.route("/login").post(
-  check_login,
-  (req, res, next) => {
-    const errors = validationResult(req);
+app
+  .route("/signup")
+  .post(check_signup, reject_errors_for("signup"), post__signup);
 
-    if (!errors.isEmpty()) {
-      const { errors_format } = req.query;
-
-      res.status(BAD_REQUEST).json({
-        data: null,
-        message: "Errors encountered during login.",
-        errors: errors_format === "map" ? errors.mapped() : errors.array(),
-      });
-    } else {
-      next();
-    }
-  },
-  post__login,
-);
+app.route("/login").post(check_login, reject_errors_for("login"), post__login);
 
 app.get("/", auth_user, (req, res) =>
   res.json({ data: req.user, message: "Authenticated via json web token." }),
@@ -117,21 +99,7 @@ app
   .post(
     auth_user,
     check_new_blog,
-    (req, res, next) => {
-      const errors = validationResult(req);
-
-      if (!errors.isEmpty()) {
-        const { errors_format } = req.query;
-
-        res.status(BAD_REQUEST).json({
-          data: null,
-          message: "Errors encountered during blog creation.",
-          errors: errors_format === "map" ? errors.mapped() : errors.array(),
-        });
-      } else {
-        next();
-      }
-    },
+    reject_errors_for("blog creation"),
     async (req, res, next) => {
       const blog = matchedData(req);
       const payload = { data: null };
