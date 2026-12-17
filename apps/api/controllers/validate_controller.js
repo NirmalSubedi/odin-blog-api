@@ -1,4 +1,5 @@
 import { body } from "express-validator";
+import { CONTENT_MAX_LENGTH, TITLE_MAX_LENGTH } from "../config.js";
 
 const empty_error = "must be filled";
 
