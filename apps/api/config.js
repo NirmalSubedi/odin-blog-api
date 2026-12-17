@@ -30,3 +30,10 @@ export const JSON_MAX_LIMIT = "100kb"; // Default value of express
 // Form constraints
 export const TITLE_MAX_LENGTH = 250;
 export const CONTENT_MAX_LENGTH = 5000;
+export const EMAIL_MAX_LENGTH = 254;
+export const PASSWORD_MAX_LENGTH = 18;
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MIN_LOWER_CASE = 1;
+export const PASSWORD_MIN_UPPER_CASE = 1;
+export const PASSWORD_MIN_NUMBERS = 1;
+export const PASSWORD_MIN_SYMBOLS = 1;
