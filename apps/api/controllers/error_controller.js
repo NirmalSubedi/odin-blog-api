@@ -36,7 +36,8 @@ export const jwt_handler = (error, req, res, next) => {
       break;
 
     case "invalid signature":
-      message = "invalid signature - The signature does not match.";
+      message =
+        "invalid signature - The token signature does not match the expected signature.";
       break;
   }
 
