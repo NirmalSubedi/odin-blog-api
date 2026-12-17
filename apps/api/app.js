@@ -74,11 +74,16 @@ app
     auth_user,
     check_new_blog,
     (req, res, next) => {
-      const { errors } = validationResult(req);
-      if (errors.length > 0) {
-        res
-          .status(BAD_REQUEST)
-          .json({ data: null, message: "Blog could not be created.", errors });
+      const errors = validationResult(req);
+
+      if (!errors.isEmpty()) {
+        const { errors_format } = req.query;
+
+        res.status(BAD_REQUEST).json({
+          data: null,
+          message: "Blog could not be created.",
+          errors: errors_format === "map" ? errors.mapped() : errors.array(),
+        });
       } else {
         next();
       }
