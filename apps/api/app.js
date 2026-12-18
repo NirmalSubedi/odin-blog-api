@@ -157,14 +157,19 @@ app
     check_updated_blog,
     reject_errors_for("blog update"),
     async (req, res, next) => {
-      const { blog_id } = req.params;
       const updated_blog = matchedData(req);
+      const { blog_id } = req.params;
+      const { post_blog } = req.query;
       const payload = { data: null };
 
       try {
         payload.data = await prisma.blogs.update({
           where: { id: Number(blog_id) },
-          data: { ...updated_blog, edited_at: new Date() },
+          data: {
+            ...updated_blog,
+            edited_at: new Date(),
+            posted_at: post_blog === "true" ? new Date() : null,
+          },
         });
         res.json(payload);
       } catch (error) {
