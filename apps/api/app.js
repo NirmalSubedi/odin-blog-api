@@ -152,7 +152,7 @@ app
       res.json(payload);
     },
   )
-  .put(async (req, res) => {
+  .put(auth_user, async (req, res) => {
     const { blog_id } = req.params;
     const updated_blog = req.body;
     const payload = { data: null };
