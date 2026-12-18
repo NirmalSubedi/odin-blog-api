@@ -210,7 +210,7 @@ app
       where: { blog_id: Number(blog_id) },
     });
 
-    const are_blog_comments_missing = !payload.data;
+    const are_blog_comments_missing = payload.data.length === 0;
     if (are_blog_comments_missing) {
       payload.message = "Blog comments not found.";
       res.status(NOT_FOUND);
