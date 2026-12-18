@@ -227,7 +227,7 @@ app
         console.error(error);
 
         const is_blog_missing =
-          error.meta.model === "blogs" &&
+          error.meta?.model === "blogs" &&
           error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
         if (is_blog_missing) {
           payload.message = "Blog not found.";
@@ -235,7 +235,7 @@ app
         }
 
         const is_user_missing =
-          error.meta.model === "users" &&
+          error.meta?.model === "users" &&
           error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
         if (is_user_missing) {
           payload.message = "User not found.";
