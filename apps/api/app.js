@@ -26,6 +26,7 @@ import {
 } from "./controllers/error_controller.js";
 import { missing_resource_response } from "./controllers/global_controller.js";
 import {
+  check_comment,
   check_login,
   check_new_blog,
   check_signup,
@@ -204,7 +205,7 @@ app
 
     res.json(payload);
   })
-  .post(async (req, res) => {
+  .post(check_comment, async (req, res) => {
     const { blog_id } = req.params;
     const blog_comment = req.body;
     const payload = { data: null };
