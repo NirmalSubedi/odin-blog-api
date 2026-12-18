@@ -222,7 +222,7 @@ app
             reader: { connect: { id: req.user.id } },
           },
         });
-        res.status(CREATED);
+        res.status(CREATED).json(payload);
       } catch (error) {
         const is_blog_missing =
           error.meta?.model === "blogs" &&
@@ -238,9 +238,7 @@ app
           return next(new NotFoundError("User not found."));
         }
 
-        return next(error);
-      } finally {
-        res.json(payload);
+        next(error);
       }
     },
   );
