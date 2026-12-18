@@ -2,8 +2,9 @@ import bcrypt from "bcrypt";
 import { body, matchedData, validationResult } from "express-validator";
 import {
   BAD_REQUEST,
-  COMMENT_MAX_LENGTH,
-  CONTENT_MAX_LENGTH,
+  BLOG_CONTENT_MAX_LENGTH,
+  BLOG_TITLE_MAX_LENGTH,
+  COMMENT_TEXT_MAX_LENGTH,
   EMAIL_MAX_LENGTH,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
@@ -12,7 +13,6 @@ import {
   PASSWORD_MIN_SYMBOLS,
   PASSWORD_MIN_UPPER_CASE,
   SALT_LENGTH,
-  TITLE_MAX_LENGTH,
   UNIQUE_CONSTRAINT_FAIL,
 } from "../config.js";
 import { prisma } from "../db/prisma.js";
@@ -75,16 +75,18 @@ const get_blog_title_field_chain = () =>
     .trim()
     .notEmpty()
     .withMessage(`Title ${empty_error}`)
-    .isLength({ max: TITLE_MAX_LENGTH })
-    .withMessage(`Title must not exceed ${TITLE_MAX_LENGTH} characters.`);
+    .isLength({ max: BLOG_TITLE_MAX_LENGTH })
+    .withMessage(`Title must not exceed ${BLOG_TITLE_MAX_LENGTH} characters.`);
 
 const get_blog_content_field_chain = () =>
   body("content")
     .trim()
     .notEmpty()
     .withMessage(`Content ${empty_error}`)
-    .isLength({ max: CONTENT_MAX_LENGTH })
-    .withMessage(`Content must not exceed ${CONTENT_MAX_LENGTH} characters.`);
+    .isLength({ max: BLOG_CONTENT_MAX_LENGTH })
+    .withMessage(
+      `Content must not exceed ${BLOG_CONTENT_MAX_LENGTH} characters.`,
+    );
 
 export const check_new_blog = [
   get_blog_title_field_chain(),
@@ -101,8 +103,10 @@ export const check_comment = [
     .trim()
     .notEmpty()
     .withMessage(`Comment ${empty_error}`)
-    .isLength({ max: COMMENT_MAX_LENGTH })
-    .withMessage(`Content must not exceed ${COMMENT_MAX_LENGTH} characters.`),
+    .isLength({ max: COMMENT_TEXT_MAX_LENGTH })
+    .withMessage(
+      `Content must not exceed ${COMMENT_TEXT_MAX_LENGTH} characters.`,
+    ),
 ];
 
 export const check_signup = [
