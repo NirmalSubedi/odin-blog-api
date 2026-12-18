@@ -224,8 +224,6 @@ app
         });
         res.status(CREATED);
       } catch (error) {
-        console.error(error);
-
         const is_blog_missing =
           error.meta?.model === "blogs" &&
           error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
@@ -239,6 +237,8 @@ app
         if (is_user_missing) {
           return next(new NotFoundError("User not found."));
         }
+
+        return next(error);
       } finally {
         res.json(payload);
       }
