@@ -17,7 +17,7 @@ import {
 import { prisma } from "../db/prisma.js";
 import { ConflictError } from "../errors/ConflictError.js";
 
-const empty_error = "must be filled";
+const empty_error = "must be filled.";
 
 export const reject_errors_for = (action) => (req, res, next) => {
   const errors = validationResult(req);
