@@ -74,7 +74,9 @@ app
       req.is_private = req.query.is_private === "true";
       if (req.is_private) {
         auth_user(req, res, next);
-      } else next();
+      } else {
+        next();
+      }
     },
     async (req, res) => {
       const payload = { data: null };
@@ -121,7 +123,9 @@ app
       req.is_private = req.query.is_private === "true";
       if (req.is_private) {
         auth_user(req, res, next);
-      } else next();
+      } else {
+        next();
+      }
     },
     async (req, res, next) => {
       const { blog_id } = req.params;
