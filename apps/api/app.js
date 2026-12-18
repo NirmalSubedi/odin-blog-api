@@ -164,7 +164,7 @@ app
 
       try {
         payload.data = await prisma.blogs.update({
-          where: { id: Number(blog_id) },
+          where: { id: Number(blog_id), author_id: req.user.id },
           data: {
             ...updated_blog,
             edited_at: new Date(),
