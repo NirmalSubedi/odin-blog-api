@@ -206,6 +206,7 @@ app
     res.json(payload);
   })
   .post(
+    auth_user,
     check_comment,
     reject_errors_for("creating comment"),
     async (req, res) => {
