@@ -159,7 +159,7 @@ app
     reject_errors_for("blog update"),
     async (req, res) => {
       const { blog_id } = req.params;
-      const updated_blog = req.body;
+      const updated_blog = matchedData(req);
       const payload = { data: null };
 
       try {
