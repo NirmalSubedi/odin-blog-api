@@ -56,15 +56,12 @@ app.get("/", auth_user, (req, res) =>
   res.json({ data: req.user, message: "Authenticated via json web token." }),
 );
 
-app.route("/users").get(async (req, res, next) => {
+app.route("/users").get(async (req, res) => {
   const payload = { data: null };
 
-  payload.data = await prisma.users.findMany({ omit: { password: true } });
-
-  const are_users_missing = payload.data.length === 0;
-  if (are_users_missing) {
-    return next(new NotFoundError("Users not found."));
-  }
+  payload.data = await prisma.users.findMany({
+    omit: { password: true },
+  });
 
   res.json(payload);
 });
@@ -78,7 +75,7 @@ app
         auth_user(req, res, next);
       } else next();
     },
-    async (req, res, next) => {
+    async (req, res) => {
       const payload = { data: null };
       const { is_private_blog } = req;
 
@@ -90,11 +87,6 @@ app
         payload.data = await prisma.blogs.findMany({
           where: { posted_at: { not: null } },
         });
-      }
-
-      const are_blogs_missing = payload.data.length === 0;
-      if (are_blogs_missing) {
-        return next(new NotFoundError("Blogs not found."));
       }
 
       res.json(payload);
@@ -202,18 +194,13 @@ app
 
 app
   .route("/:blog_id/comments")
-  .get(async (req, res, next) => {
+  .get(async (req, res) => {
     const { blog_id } = req.params;
     const payload = { data: null };
 
     payload.data = await prisma.comments.findMany({
       where: { blog_id: Number(blog_id) },
     });
-
-    const are_blog_comments_missing = payload.data.length === 0;
-    if (are_blog_comments_missing) {
-      return next(new NotFoundError("Blog comments not found."));
-    }
 
     res.json(payload);
   })
