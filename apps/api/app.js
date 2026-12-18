@@ -187,7 +187,9 @@ app
     const payload = { data: null };
 
     try {
-      await prisma.blogs.delete({ where: { id: Number(blog_id) } });
+      await prisma.blogs.delete({
+        where: { id: Number(blog_id), author_id: req.user.id },
+      });
       payload.data = { deleted_blog_id: blog_id };
       res.json(payload);
     } catch (error) {
