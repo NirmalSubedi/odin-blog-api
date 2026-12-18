@@ -70,20 +70,35 @@ app.route("/users").get(async (req, res, next) => {
 
 app
   .route("/blogs")
-  .get(async (req, res, next) => {
-    const payload = { data: null };
+  .get(
+    (req, res, next) => {
+      req.is_private_blog = req.query.is_private_blog === "true";
+      if (req.is_private_blog) {
+        auth_user(req, res, next);
+      } else next();
+    },
+    async (req, res, next) => {
+      const payload = { data: null };
+      const { is_private_blog } = req;
 
-    payload.data = await prisma.blogs.findMany({
-      where: { posted_at: { not: null } },
-    });
+      if (is_private_blog) {
+        payload.data = await prisma.blogs.findMany({
+          where: { author_id: req.user.id },
+        });
+      } else {
+        payload.data = await prisma.blogs.findMany({
+          where: { posted_at: { not: null } },
+        });
+      }
 
-    const are_blogs_missing = payload.data.length === 0;
-    if (are_blogs_missing) {
-      return next(new NotFoundError("Blogs not found."));
-    }
+      const are_blogs_missing = payload.data.length === 0;
+      if (are_blogs_missing) {
+        return next(new NotFoundError("Blogs not found."));
+      }
 
-    res.json(payload);
-  })
+      res.json(payload);
+    },
+  )
   .post(
     auth_user,
     check_new_blog,
