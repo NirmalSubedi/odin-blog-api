@@ -69,19 +69,30 @@ const get_password_field_chain = () =>
       `Password must at least be ${PASSWORD_MIN_LENGTH} characters long with ${PASSWORD_MIN_UPPER_CASE} uppercase character, ${PASSWORD_MIN_LOWER_CASE} lowercase character, ${PASSWORD_MIN_NUMBERS} number, and ${PASSWORD_MIN_SYMBOLS} symbol.`,
     );
 
-export const check_new_blog = [
+const get_blog_title_field_chain = () =>
   body("title")
     .trim()
     .notEmpty()
     .withMessage(`Title ${empty_error}`)
     .isLength({ max: TITLE_MAX_LENGTH })
-    .withMessage(`Title must not exceed ${TITLE_MAX_LENGTH} characters.`),
+    .withMessage(`Title must not exceed ${TITLE_MAX_LENGTH} characters.`);
+
+const get_blog_content_field_chain = () =>
   body("content")
     .trim()
     .notEmpty()
     .withMessage(`Content ${empty_error}`)
     .isLength({ max: CONTENT_MAX_LENGTH })
-    .withMessage(`Content must not exceed ${CONTENT_MAX_LENGTH} characters.`),
+    .withMessage(`Content must not exceed ${CONTENT_MAX_LENGTH} characters.`);
+
+export const check_new_blog = [
+  get_blog_title_field_chain(),
+  get_blog_content_field_chain(),
+];
+
+export const check_updated_blog = [
+  get_blog_title_field_chain(),
+  get_blog_content_field_chain(),
 ];
 
 export const check_signup = [
