@@ -168,8 +168,6 @@ app
           data: { ...updated_blog, edited_at: new Date() },
         });
       } catch (error) {
-        console.error(error);
-
         const is_blog_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
         if (is_blog_missing) {
           payload.message = "Blog not found.";
