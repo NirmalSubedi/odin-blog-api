@@ -142,6 +142,8 @@ export const check_signup_email_collision = [
         throw new ConflictError("Email already exists.");
       } else throw error;
     }
+
+    return true;
   }),
 ];
 
