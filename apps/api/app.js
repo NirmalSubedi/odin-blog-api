@@ -205,33 +205,37 @@ app
 
     res.json(payload);
   })
-  .post(check_comment, async (req, res) => {
-    const { blog_id } = req.params;
-    const blog_comment = req.body;
-    const payload = { data: null };
+  .post(
+    check_comment,
+    reject_errors_for("creating comment"),
+    async (req, res) => {
+      const { blog_id } = req.params;
+      const blog_comment = req.body;
+      const payload = { data: null };
 
-    try {
-      payload.data = await prisma.blogs.update({
-        where: { id: Number(blog_id) },
-        data: {
-          comments: {
-            create: [{ ...blog_comment }],
+      try {
+        payload.data = await prisma.blogs.update({
+          where: { id: Number(blog_id) },
+          data: {
+            comments: {
+              create: [{ ...blog_comment }],
+            },
           },
-        },
-      });
-      res.status(CREATED);
-    } catch (error) {
-      console.error(error);
+        });
+        res.status(CREATED);
+      } catch (error) {
+        console.error(error);
 
-      const is_blog_missing = error.message === "";
-      if (is_blog_missing) {
-        payload.message = "Blog not found.";
-        res.status(NOT_FOUND);
+        const is_blog_missing = error.message === "";
+        if (is_blog_missing) {
+          payload.message = "Blog not found.";
+          res.status(NOT_FOUND);
+        }
+      } finally {
+        res.json(payload);
       }
-    } finally {
-      res.json(payload);
-    }
-  });
+    },
+  );
 
 app
   .route("/comments/:comment_id")
