@@ -156,7 +156,7 @@ app
     auth_user,
     check_updated_blog,
     reject_errors_for("blog update"),
-    async (req, res) => {
+    async (req, res, next) => {
       const { blog_id } = req.params;
       const updated_blog = matchedData(req);
       const payload = { data: null };
@@ -169,8 +169,7 @@ app
       } catch (error) {
         const is_blog_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
         if (is_blog_missing) {
-          payload.message = "Blog not found.";
-          res.status(NOT_FOUND);
+          return next(new NotFoundError("Blog not found."));
         }
       } finally {
         res.json(payload);
