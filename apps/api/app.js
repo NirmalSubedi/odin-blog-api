@@ -188,7 +188,7 @@ app
 
     try {
       await prisma.blogs.delete({ where: { id: Number(blog_id) } });
-      payload.data = blog_id;
+      payload.data = { deleted_blog_id: blog_id };
       res.json(payload);
     } catch (error) {
       const is_blog_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
