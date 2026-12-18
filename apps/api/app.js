@@ -153,28 +153,33 @@ app
       res.json(payload);
     },
   )
-  .put(auth_user, check_updated_blog, async (req, res) => {
-    const { blog_id } = req.params;
-    const updated_blog = req.body;
-    const payload = { data: null };
+  .put(
+    auth_user,
+    check_updated_blog,
+    reject_errors_for("blog update"),
+    async (req, res) => {
+      const { blog_id } = req.params;
+      const updated_blog = req.body;
+      const payload = { data: null };
 
-    try {
-      payload.data = await prisma.blogs.update({
-        where: { id: Number(blog_id) },
-        data: { ...updated_blog },
-      });
-    } catch (error) {
-      console.error(error);
+      try {
+        payload.data = await prisma.blogs.update({
+          where: { id: Number(blog_id) },
+          data: { ...updated_blog },
+        });
+      } catch (error) {
+        console.error(error);
 
-      const is_blog_missing = error.message === "";
-      if (is_blog_missing) {
-        payload.message = "Blog not found.";
-        res.status(NOT_FOUND);
+        const is_blog_missing = error.message === "";
+        if (is_blog_missing) {
+          payload.message = "Blog not found.";
+          res.status(NOT_FOUND);
+        }
+      } finally {
+        res.json(payload);
       }
-    } finally {
-      res.json(payload);
-    }
-  })
+    },
+  )
   .delete(async (req, res) => {
     const { blog_id } = req.params;
     const payload = { data: null };
