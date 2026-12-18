@@ -182,7 +182,7 @@ app
       }
     },
   )
-  .delete(auth_user, async (req, res) => {
+  .delete(auth_user, async (req, res, next) => {
     const { blog_id } = req.params;
     const payload = { data: null };
 
