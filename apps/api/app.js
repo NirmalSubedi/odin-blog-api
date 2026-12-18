@@ -209,7 +209,7 @@ app
     auth_user,
     check_comment,
     reject_errors_for("creating comment"),
-    async (req, res) => {
+    async (req, res, next) => {
       const { blog_id } = req.params;
       const blog_comment = req.body;
       const payload = { data: null };
@@ -230,16 +230,14 @@ app
           error.meta?.model === "blogs" &&
           error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
         if (is_blog_missing) {
-          payload.message = "Blog not found.";
-          res.status(NOT_FOUND);
+          return next(new NotFoundError("Blog not found."));
         }
 
         const is_user_missing =
           error.meta?.model === "users" &&
           error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
         if (is_user_missing) {
-          payload.message = "User not found.";
-          res.status(NOT_FOUND);
+          return next(new NotFoundError("User not found."));
         }
       } finally {
         res.json(payload);
