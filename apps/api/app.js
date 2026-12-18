@@ -165,7 +165,7 @@ app
       try {
         payload.data = await prisma.blogs.update({
           where: { id: Number(blog_id) },
-          data: { ...updated_blog },
+          data: { ...updated_blog, edited_at: new Date() },
         });
       } catch (error) {
         console.error(error);
