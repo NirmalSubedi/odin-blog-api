@@ -73,7 +73,9 @@ app
   .get(async (req, res, next) => {
     const payload = { data: null };
 
-    payload.data = await prisma.blogs.findMany();
+    payload.data = await prisma.blogs.findMany({
+      where: { posted_at: { not: null } },
+    });
 
     const are_blogs_missing = payload.data.length === 0;
     if (are_blogs_missing) {
