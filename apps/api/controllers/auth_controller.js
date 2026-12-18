@@ -126,6 +126,12 @@ export const post__login = (req, res, next) => {
         return next(error);
       }
 
+      if (info) {
+        console.warn(import.meta.url, `At post__login, Unaccounted info: `, {
+          info,
+        });
+      }
+
       try {
         if (user) {
           const { data } = await issue_jwt_to(user);
