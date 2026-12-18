@@ -218,12 +218,8 @@ app
         payload.data = await prisma.comments.create({
           data: {
             ...blog_comment,
-            blog: {
-              connect: { id: Number(blog_id) },
-            },
-            reader: {
-              connect: { id: req.user.id },
-            },
+            blog: { connect: { id: Number(blog_id) } },
+            reader: { connect: { id: req.user.id } },
           },
         });
         res.status(CREATED);
