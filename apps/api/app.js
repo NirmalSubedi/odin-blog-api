@@ -215,14 +215,14 @@ app
       const payload = { data: null };
 
       try {
-        payload.data = await prisma.blogs.update({
-          where: { id: Number(blog_id) },
+        payload.data = await prisma.comments.create({
           data: {
-            comments: {
-              create: [{ ...blog_comment, reader_id: req.user.id }],
+            ...blog_comment,
+            blog: {
+              connect: { id: Number(blog_id) },
             },
+            reader: { connect: { id: req.user.id } },
           },
-          include: { comments: true },
         });
         res.status(CREATED);
       } catch (error) {
