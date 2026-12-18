@@ -219,9 +219,10 @@ app
           where: { id: Number(blog_id) },
           data: {
             comments: {
-              create: [{ ...blog_comment }],
+              create: [{ ...blog_comment, reader_id: req.user.id }],
             },
           },
+          include: { comments: true },
         });
         res.status(CREATED);
       } catch (error) {
