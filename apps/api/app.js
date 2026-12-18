@@ -221,7 +221,9 @@ app
             blog: {
               connect: { id: Number(blog_id) },
             },
-            reader: { connect: { id: req.user.id } },
+            reader: {
+              connect: { id: req.user.id },
+            },
           },
         });
         res.status(CREATED);
