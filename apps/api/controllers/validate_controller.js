@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import { body, matchedData, validationResult } from "express-validator";
 import {
   BAD_REQUEST,
+  COMMENT_MAX_LENGTH,
   CONTENT_MAX_LENGTH,
   EMAIL_MAX_LENGTH,
   PASSWORD_MAX_LENGTH,
@@ -93,6 +94,15 @@ export const check_new_blog = [
 export const check_updated_blog = [
   get_blog_title_field_chain(),
   get_blog_content_field_chain(),
+];
+
+export const check_comment = [
+  body("text")
+    .trim()
+    .notEmpty()
+    .withMessage(`Comment ${empty_error}`)
+    .isLength({ max: COMMENT_MAX_LENGTH })
+    .withMessage(`Content must not exceed ${COMMENT_MAX_LENGTH} characters.`),
 ];
 
 export const check_signup = [
