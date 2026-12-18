@@ -166,13 +166,12 @@ app
           where: { id: Number(blog_id) },
           data: { ...updated_blog, edited_at: new Date() },
         });
+        res.json(payload);
       } catch (error) {
         const is_blog_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
         if (is_blog_missing) {
           return next(new NotFoundError("Blog not found."));
         }
-      } finally {
-        res.json(payload);
       }
     },
   )
