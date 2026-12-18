@@ -202,7 +202,7 @@ app
 
 app
   .route("/:blog_id/comments")
-  .get(async (req, res) => {
+  .get(async (req, res, next) => {
     const { blog_id } = req.params;
     const payload = { data: null };
 
@@ -212,8 +212,7 @@ app
 
     const are_blog_comments_missing = payload.data.length === 0;
     if (are_blog_comments_missing) {
-      payload.message = "Blog comments not found.";
-      res.status(NOT_FOUND);
+      return next(new NotFoundError("Blog comments not found."));
     }
 
     res.json(payload);
