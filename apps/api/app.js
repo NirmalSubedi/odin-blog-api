@@ -184,14 +184,12 @@ app
   )
   .delete(auth_user, async (req, res, next) => {
     const { blog_id } = req.params;
-    const payload = { data: null };
 
     try {
       await prisma.blogs.delete({
         where: { id: Number(blog_id), author_id: req.user.id },
       });
-      payload.data = { deleted_blog_id: blog_id };
-      res.json(payload);
+      res.json({ data: { deleted_blog_id: blog_id } });
     } catch (error) {
       const is_blog_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
       if (is_blog_missing) {
