@@ -30,6 +30,7 @@ import {
   check_new_blog,
   check_signup,
   check_signup_email_collision,
+  check_updated_blog,
   reject_errors_for,
 } from "./controllers/validate_controller.js";
 import { prisma } from "./db/prisma.js";
@@ -152,7 +153,7 @@ app
       res.json(payload);
     },
   )
-  .put(auth_user, async (req, res) => {
+  .put(auth_user, check_updated_blog, async (req, res) => {
     const { blog_id } = req.params;
     const updated_blog = req.body;
     const payload = { data: null };
