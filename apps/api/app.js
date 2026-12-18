@@ -71,16 +71,16 @@ app
   .route("/blogs")
   .get(
     (req, res, next) => {
-      req.is_private_blog = req.query.is_private_blog === "true";
-      if (req.is_private_blog) {
+      req.is_private = req.query.is_private === "true";
+      if (req.is_private) {
         auth_user(req, res, next);
       } else next();
     },
     async (req, res) => {
       const payload = { data: null };
-      const { is_private_blog } = req;
+      const { is_private } = req;
 
-      if (is_private_blog) {
+      if (is_private) {
         payload.data = await prisma.blogs.findMany({
           where: { author_id: req.user.id },
         });
@@ -117,17 +117,17 @@ app
   .route("/blogs/:blog_id")
   .get(
     (req, res, next) => {
-      req.is_private_blog = req.query.is_private_blog === "true";
-      if (req.is_private_blog) {
+      req.is_private = req.query.is_private === "true";
+      if (req.is_private) {
         auth_user(req, res, next);
       } else next();
     },
     async (req, res, next) => {
       const { blog_id } = req.params;
       const payload = { data: null };
-      const { is_private_blog } = req;
+      const { is_private } = req;
 
-      if (is_private_blog) {
+      if (is_private) {
         payload.data = await prisma.blogs.findFirst({
           where: { id: Number(blog_id), author_id: req.user.id },
         });
