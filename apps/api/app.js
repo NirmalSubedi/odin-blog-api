@@ -106,22 +106,37 @@ app
 
 app
   .route("/blogs/:blog_id")
-  .get(async (req, res) => {
-    const { blog_id } = req.params;
-    const payload = { data: null };
+  .get(
+    (req, res, next) => {
+      req.is_private_blog = req.query.is_private_blog === "true";
+      if (req.is_private_blog) {
+        auth_user(req, res, next);
+      } else next();
+    },
+    async (req, res) => {
+      const { blog_id } = req.params;
+      const payload = { data: null };
+      const { is_private_blog } = req;
 
-    payload.data = await prisma.blogs.findFirst({
-      where: { id: Number(blog_id) },
-    });
+      if (is_private_blog) {
+        payload.data = await prisma.blogs.findFirst({
+          where: { id: Number(blog_id), author_id: req.user.id },
+        });
+      } else {
+        payload.data = await prisma.blogs.findFirst({
+          where: { id: Number(blog_id), posted_at: { not: null } },
+        });
+      }
 
-    const is_blog_missing = !payload.data;
-    if (is_blog_missing) {
-      payload.message = "Blog not found.";
-      res.status(NOT_FOUND);
-    }
+      const is_blog_missing = !payload.data;
+      if (is_blog_missing) {
+        payload.message = "Blog not found.";
+        res.status(NOT_FOUND);
+      }
 
-    res.json(payload);
-  })
+      res.json(payload);
+    },
+  )
   .put(async (req, res) => {
     const { blog_id } = req.params;
     const updated_blog = req.body;
