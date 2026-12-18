@@ -170,7 +170,9 @@ app
       } catch (error) {
         const is_blog_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
         if (is_blog_missing) {
-          return next(new NotFoundError("Blog not found."));
+          next(new NotFoundError("Blog not found."));
+        } else {
+          next(error);
         }
       }
     },
