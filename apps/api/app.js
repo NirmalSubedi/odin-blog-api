@@ -100,8 +100,9 @@ app
     async (req, res, next) => {
       const blog = matchedData(req);
       const { post_blog } = req.query;
+      const payload = { data: null };
 
-      const data = await prisma.blogs.create({
+      payload.data = await prisma.blogs.create({
         data: {
           ...blog,
           author_id: req.user.id,
@@ -109,7 +110,7 @@ app
         },
       });
 
-      res.status(CREATED).json({ data });
+      res.status(CREATED).json(payload);
     },
   );
 
@@ -124,8 +125,8 @@ app
     },
     async (req, res, next) => {
       const { blog_id } = req.params;
-      const payload = { data: null };
       const { is_private } = req;
+      const payload = { data: null };
 
       if (is_private) {
         payload.data = await prisma.blogs.findFirst({
@@ -164,6 +165,7 @@ app
             posted_at: post_blog === "true" ? new Date() : null,
           },
         });
+
         res.json(payload);
       } catch (error) {
         const is_blog_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
@@ -177,12 +179,15 @@ app
   )
   .delete(auth_user, async (req, res, next) => {
     const { blog_id } = req.params;
+    const payload = { data: { delete_blog_id: null } };
 
     try {
       await prisma.blogs.delete({
         where: { id: Number(blog_id), author_id: req.user.id },
       });
-      res.json({ data: { deleted_blog_id: blog_id } });
+
+      payload.data.delete_blog_id = blog_id;
+      res.json(payload);
     } catch (error) {
       const is_blog_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
       if (is_blog_missing) {
@@ -222,6 +227,7 @@ app
             reader: { connect: { id: req.user.id } },
           },
         });
+
         res.status(CREATED).json(payload);
       } catch (error) {
         const is_blog_missing =
