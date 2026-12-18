@@ -129,7 +129,7 @@ app
         auth_user(req, res, next);
       } else next();
     },
-    async (req, res) => {
+    async (req, res, next) => {
       const { blog_id } = req.params;
       const payload = { data: null };
       const { is_private_blog } = req;
@@ -146,8 +146,7 @@ app
 
       const is_blog_missing = !payload.data;
       if (is_blog_missing) {
-        payload.message = "Blog not found.";
-        res.status(NOT_FOUND);
+        return next(new NotFoundError("Blog not found."));
       }
 
       res.json(payload);
