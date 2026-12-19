@@ -41,7 +41,7 @@ const findManyAndCount = Prisma.defineExtension({
 const paginate = Prisma.defineExtension({
   name: "paginate",
   client: {
-    async paginate(take, skip) {
+    paginate(take, skip) {
       const result = {};
 
       if (take) {

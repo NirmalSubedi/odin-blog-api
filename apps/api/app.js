@@ -210,7 +210,7 @@ app
     const payload = { data: null };
     const options = {
       where: { blog_id: Number(blog_id) },
-      ...(await prisma.paginate(take, skip)),
+      ...prisma.paginate(take, skip),
     };
 
     if (include_count === "true") {
