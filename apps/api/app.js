@@ -34,7 +34,7 @@ import {
   check_updated_blog,
   reject_errors_for,
 } from "./controllers/validate_controller.js";
-import { prisma } from "./db/prisma.js";
+import { prisma, prisma_x } from "./db/prisma.js";
 import { BadRequestError } from "./errors/BadRequestError.js";
 import { NotFoundError } from "./errors/NotFoundError.js";
 
@@ -210,11 +210,11 @@ app
     const payload = { data: null };
     const options = {
       where: { blog_id: Number(blog_id) },
-      ...prisma.paginate(take, skip),
+      ...prisma_x.paginate(take, skip),
     };
 
     if (include_count === "true") {
-      const { count, data } = await prisma.comments.findManyAndCount({
+      const { count, data } = await prisma_x.comments.findManyAndCount({
         ...options,
       });
       payload.data = data;

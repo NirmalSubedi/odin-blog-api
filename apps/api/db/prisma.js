@@ -2,6 +2,9 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { connectionString } from "../config.js";
 import { Prisma, PrismaClient } from "./generated/prisma/client.js";
 
+const adapter = new PrismaPg({ connectionString });
+export const prisma = new PrismaClient({ adapter });
+
 const findManyAndCount = Prisma.defineExtension({
   name: "findManyAndCount",
   model: {
@@ -64,7 +67,4 @@ const paginate = Prisma.defineExtension({
   },
 });
 
-const adapter = new PrismaPg({ connectionString });
-export const prisma = new PrismaClient({ adapter })
-  .$extends(findManyAndCount)
-  .$extends(paginate);
+export const prisma_x = prisma.$extends(findManyAndCount).$extends(paginate);
