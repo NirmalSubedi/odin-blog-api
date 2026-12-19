@@ -235,9 +235,8 @@ const findManyAndCount = async (model, { where, ...rest }) => {
   if (data_promise.status === "rejected")
     console.log(model, "data_promise rejected reason: ", data_promise.reason);
 
-  const count =
-    count_promise.status === "fulfilled" ? count_promise.value : null;
-  const data = data_promise.status === "fulfilled" ? data_promise.value : [];
+  const count = count_promise.value ?? null;
+  const data = data_promise.value ?? [];
 
   return { count, data };
 };
