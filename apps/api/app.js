@@ -202,14 +202,35 @@ app
     }
   });
 
+const paginate = (take, skip) => {
+  const result = {};
+  if (take) {
+    take = Number(take);
+    if (Number.isFinite(take)) {
+      result.take = take;
+    }
+  }
+
+  if (skip) {
+    skip = Number(skip);
+    if (Number.isFinite(skip)) {
+      result.skip = skip;
+    }
+  }
+
+  return result;
+};
+
 app
   .route("/:blog_id/comments")
   .get(async (req, res) => {
     const { blog_id } = req.params;
+    const { skip, take } = req.query;
     const payload = { data: null };
 
     payload.data = await prisma.comments.findMany({
       where: { blog_id: Number(blog_id) },
+      ...paginate(take, skip),
     });
 
     res.json(payload);
