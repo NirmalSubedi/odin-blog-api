@@ -202,45 +202,6 @@ app
     }
   });
 
-const paginate = (take, skip) => {
-  const result = {};
-
-  if (take) {
-    take = Number(take);
-    // Passing in Infinity to prisma client raises the following error: Argument `take` is missing.
-    if (Number.isFinite(take)) {
-      result.take = take;
-    }
-  }
-
-  if (skip) {
-    skip = Number(skip);
-    if (Number.isFinite(skip)) {
-      result.skip = skip;
-    }
-  }
-
-  return result;
-};
-
-// Note that count is the total count of records post-filter - independent of pagination
-const findManyAndCount = async (model, { where, ...rest }) => {
-  const [count_promise, data_promise] = await Promise.allSettled([
-    prisma[model].count({ where }),
-    prisma[model].findMany({ where, ...rest }),
-  ]);
-
-  if (count_promise.status === "rejected")
-    console.log(model, "count_promise rejected reason: ", count_promise.reason);
-  if (data_promise.status === "rejected")
-    console.log(model, "data_promise rejected reason: ", data_promise.reason);
-
-  const count = count_promise.value ?? null;
-  const data = data_promise.value ?? [];
-
-  return { count, data };
-};
-
 app
   .route("/:blog_id/comments")
   .get(async (req, res) => {
@@ -249,11 +210,11 @@ app
     const payload = { data: null };
     const options = {
       where: { blog_id: Number(blog_id) },
-      ...paginate(take, skip),
+      ...(await prisma.paginate(take, skip)),
     };
 
     if (include_count === "true") {
-      const { count, data } = await findManyAndCount("comments", {
+      const { count, data } = await prisma.comments.findManyAndCount({
         ...options,
       });
       payload.data = data;
