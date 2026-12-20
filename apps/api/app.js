@@ -295,7 +295,7 @@ app
     reject_errors_for("comment creation"),
     async (req, res) => {
       const { comment_id } = req.params;
-      const updated_blog_comment = req.body;
+      const updated_blog_comment = matchedData(req);
       const payload = { data: null };
 
       try {
