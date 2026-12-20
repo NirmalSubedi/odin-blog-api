@@ -326,7 +326,7 @@ app
       payload.data = await prisma.comments.delete({
         where: { id: Number(comment_id) },
       });
-      res.status(NO_CONTENT).json(payload);
+      res.json(payload);
     } catch (error) {
       const is_comment_missing =
         error.meta?.modelName === "comments" &&
