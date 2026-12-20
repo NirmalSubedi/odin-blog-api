@@ -323,13 +323,8 @@ app
     const payload = { data: null };
 
     try {
-      payload.data = await prisma.blogs.update({
-        where: { id: Number(blog_id) },
-        data: {
-          comments: {
-            delete: { id: Number(comment_id) },
-          },
-        },
+      payload.data = await prisma.comments.delete({
+        where: { id: Number(comment_id) },
       });
       res.status(NO_CONTENT);
     } catch (error) {
