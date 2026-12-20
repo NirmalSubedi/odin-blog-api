@@ -319,7 +319,7 @@ app
     },
   )
   .delete(async (req, res) => {
-    const { blog_id, comment_id } = req.params;
+    const { comment_id } = req.params;
     const payload = { data: null };
 
     try {
@@ -329,12 +329,6 @@ app
       res.status(NO_CONTENT);
     } catch (error) {
       console.error(error);
-
-      const is_blog_missing = error.message === "";
-      if (is_blog_missing) {
-        payload.message = "Blog not found.";
-        res.status(NOT_FOUND);
-      }
 
       const is_comment_missing = error.message === "";
       if (is_comment_missing) {
