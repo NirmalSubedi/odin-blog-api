@@ -320,12 +320,14 @@ app
   )
   .delete(async (req, res, next) => {
     const { comment_id } = req.params;
-    const payload = { data: null };
+    const payload = { data: { deleted_comment_id: null } };
 
     try {
-      payload.data = await prisma.comments.delete({
+      await prisma.comments.delete({
         where: { id: Number(comment_id) },
       });
+
+      payload.data.deleted_comment_id = comment_id;
       res.json(payload);
     } catch (error) {
       const is_comment_missing =
