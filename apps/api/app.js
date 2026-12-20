@@ -293,7 +293,7 @@ app
   .put(
     check_comment,
     reject_errors_for("comment creation"),
-    async (req, res) => {
+    async (req, res, next) => {
       const { comment_id } = req.params;
       const updated_blog_comment = matchedData(req);
       const payload = { data: null };
@@ -310,8 +310,9 @@ app
           error.meta?.modelName === "comments" &&
           error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
         if (is_comment_missing) {
-          payload.message = "Comment not found.";
-          res.status(NOT_FOUND);
+          next(new NotFoundError("Comment not found."));
+          // payload.message = "Comment not found.";
+          // res.status(NOT_FOUND);
         }
       } finally {
         res.json(payload);
