@@ -324,7 +324,7 @@ app
 
     try {
       await prisma.comments.delete({
-        where: { id: Number(comment_id) },
+        where: { id: Number(comment_id), reader_id: req.user.id },
       });
 
       payload.data.deleted_comment_id = comment_id;
