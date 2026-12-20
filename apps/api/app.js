@@ -303,6 +303,7 @@ app
           where: { id: Number(comment_id) },
           data: { ...updated_blog_comment },
         });
+        res.json(payload);
       } catch (error) {
         console.error(error);
 
@@ -311,11 +312,7 @@ app
           error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
         if (is_comment_missing) {
           next(new NotFoundError("Comment not found."));
-          // payload.message = "Comment not found.";
-          // res.status(NOT_FOUND);
         }
-      } finally {
-        res.json(payload);
       }
     },
   )
