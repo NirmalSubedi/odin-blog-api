@@ -290,44 +290,48 @@ app
 
 app
   .route("/comments/:comment_id")
-  .put(async (req, res) => {
-    const { comment_id } = req.params;
-    const { blog_id } = req.query;
-    const updated_blog_comment = req.body;
-    const payload = { data: null };
+  .put(
+    check_comment,
+    reject_errors_for("comment creation"),
+    async (req, res) => {
+      const { comment_id } = req.params;
+      const { blog_id } = req.query;
+      const updated_blog_comment = req.body;
+      const payload = { data: null };
 
-    try {
-      payload.data = await prisma.blogs.update({
-        where: { id: Number(blog_id) },
-        data: {
-          comments: {
-            update: {
-              where: { id: Number(comment_id) },
-              data: { ...updated_blog_comment },
+      try {
+        payload.data = await prisma.blogs.update({
+          where: { id: Number(blog_id) },
+          data: {
+            comments: {
+              update: {
+                where: { id: Number(comment_id) },
+                data: { ...updated_blog_comment },
+              },
             },
           },
-        },
-      });
-    } catch (error) {
-      console.error(error);
+        });
+      } catch (error) {
+        console.error(error);
 
-      const is_blog_missing =
-        error.meta?.modelName === "blogs" &&
-        error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
-      if (is_blog_missing) {
-        payload.message = "Blog not found.";
-        res.status(NOT_FOUND);
-      }
+        const is_blog_missing =
+          error.meta?.modelName === "blogs" &&
+          error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
+        if (is_blog_missing) {
+          payload.message = "Blog not found.";
+          res.status(NOT_FOUND);
+        }
 
-      const is_comment_missing = error.message === "";
-      if (is_comment_missing) {
-        payload.message = "Comment not found.";
-        res.status(NOT_FOUND);
+        const is_comment_missing = error.message === "";
+        if (is_comment_missing) {
+          payload.message = "Comment not found.";
+          res.status(NOT_FOUND);
+        }
+      } finally {
+        res.json(payload);
       }
-    } finally {
-      res.json(payload);
-    }
-  })
+    },
+  )
   .delete(async (req, res) => {
     const { blog_id, comment_id } = req.params;
     const payload = { data: null };
