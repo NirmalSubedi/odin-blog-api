@@ -58,11 +58,22 @@ app.get("/", auth_user, (req, res) =>
 );
 
 app.route("/users").get(async (req, res) => {
+  const { take, skip, include_count } = req.query;
   const payload = { data: null };
-
-  payload.data = await prisma.users.findMany({
+  const options = {
     omit: { password: true },
-  });
+    ...prisma_x.paginate(take, skip),
+  };
+
+  if (include_count === "true") {
+    const { count, data } = await prisma_x.users.findManyAndCount({
+      ...options,
+    });
+    payload.data = data;
+    payload.count = count;
+  } else {
+    payload.data = await prisma.users.findMany({ ...options });
+  }
 
   res.json(payload);
 });
