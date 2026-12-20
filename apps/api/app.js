@@ -291,7 +291,8 @@ app
 app
   .route("/comments/:comment_id")
   .put(async (req, res) => {
-    const { blog_id, comment_id } = req.params;
+    const { comment_id } = req.params;
+    const { blog_id } = req.query;
     const updated_blog_comment = req.body;
     const payload = { data: null };
 
