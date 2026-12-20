@@ -318,7 +318,7 @@ app
       }
     },
   )
-  .delete(async (req, res) => {
+  .delete(async (req, res, next) => {
     const { comment_id } = req.params;
     const payload = { data: null };
 
@@ -334,8 +334,7 @@ app
         error.meta?.modelName === "comments" &&
         error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
       if (is_comment_missing) {
-        payload.message = "Comment not found.";
-        res.status(NOT_FOUND);
+        next(new NotFoundError("Comment not found."));
       }
     } finally {
       res.json(payload);
