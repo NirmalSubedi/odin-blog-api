@@ -326,7 +326,7 @@ app
       payload.data = await prisma.comments.delete({
         where: { id: Number(comment_id) },
       });
-      res.status(NO_CONTENT);
+      res.status(NO_CONTENT).json(payload);
     } catch (error) {
       console.error(error);
 
@@ -336,8 +336,6 @@ app
       if (is_comment_missing) {
         next(new NotFoundError("Comment not found."));
       }
-    } finally {
-      res.json(payload);
     }
   });
 
