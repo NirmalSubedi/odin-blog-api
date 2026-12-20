@@ -291,6 +291,7 @@ app
 app
   .route("/comments/:comment_id")
   .put(
+    auth_user,
     check_comment,
     reject_errors_for("comment creation"),
     async (req, res, next) => {
@@ -300,9 +301,10 @@ app
 
       try {
         payload.data = await prisma.comments.update({
-          where: { id: Number(comment_id) },
+          where: { id: Number(comment_id), reader_id: req.user.id },
           data: { ...updated_blog_comment },
         });
+
         res.json(payload);
       } catch (error) {
         const is_comment_missing =
