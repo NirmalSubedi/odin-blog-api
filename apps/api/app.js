@@ -300,16 +300,9 @@ app
       const payload = { data: null };
 
       try {
-        payload.data = await prisma.blogs.update({
-          where: { id: Number(blog_id) },
-          data: {
-            comments: {
-              update: {
-                where: { id: Number(comment_id) },
-                data: { ...updated_blog_comment },
-              },
-            },
-          },
+        payload.data = await prisma.comments.update({
+          where: { id: Number(comment_id) },
+          data: { ...updated_blog_comment },
         });
       } catch (error) {
         console.error(error);
