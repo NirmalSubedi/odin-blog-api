@@ -305,13 +305,13 @@ app
         });
         res.json(payload);
       } catch (error) {
-        console.error(error);
-
         const is_comment_missing =
           error.meta?.modelName === "comments" &&
           error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
         if (is_comment_missing) {
           next(new NotFoundError("Comment not found."));
+        } else {
+          next(error);
         }
       }
     },
