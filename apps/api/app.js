@@ -330,7 +330,9 @@ app
     } catch (error) {
       console.error(error);
 
-      const is_comment_missing = error.message === "";
+      const is_comment_missing =
+        error.meta?.modelName === "comments" &&
+        error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
       if (is_comment_missing) {
         payload.message = "Comment not found.";
         res.status(NOT_FOUND);
