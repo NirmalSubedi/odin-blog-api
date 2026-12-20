@@ -205,14 +205,14 @@ app
   )
   .delete(auth_user, async (req, res, next) => {
     const { blog_id } = req.params;
-    const payload = { data: { delete_blog_id: null } };
+    const payload = { data: { deleted_blog_id: null } };
 
     try {
       await prisma.blogs.delete({
         where: { id: Number(blog_id), author_id: req.user.id },
       });
 
-      payload.data.delete_blog_id = blog_id;
+      payload.data.deleted_blog_id = blog_id;
       res.json(payload);
     } catch (error) {
       const is_blog_missing =
