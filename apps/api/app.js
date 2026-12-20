@@ -172,7 +172,9 @@ app
 
         res.json(payload);
       } catch (error) {
-        const is_blog_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
+        const is_blog_missing =
+          error.meta?.modelName === "blogs" &&
+          error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
         if (is_blog_missing) {
           next(new NotFoundError("Blog not found."));
         } else {
@@ -193,7 +195,9 @@ app
       payload.data.delete_blog_id = blog_id;
       res.json(payload);
     } catch (error) {
-      const is_blog_missing = error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
+      const is_blog_missing =
+        error.meta?.modelName === "blogs" &&
+        error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
       if (is_blog_missing) {
         next(new NotFoundError("Blog not found."));
       } else {
