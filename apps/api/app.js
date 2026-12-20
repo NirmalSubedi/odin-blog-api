@@ -318,7 +318,7 @@ app
       }
     },
   )
-  .delete(async (req, res, next) => {
+  .delete(auth_user, async (req, res, next) => {
     const { comment_id } = req.params;
     const payload = { data: { deleted_comment_id: null } };
 
