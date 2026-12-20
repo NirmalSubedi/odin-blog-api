@@ -311,7 +311,9 @@ app
     } catch (error) {
       console.error(error);
 
-      const is_blog_missing = error.message === "";
+      const is_blog_missing =
+        error.meta?.modelName === "blogs" &&
+        error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
       if (is_blog_missing) {
         payload.message = "Blog not found.";
         res.status(NOT_FOUND);
