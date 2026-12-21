@@ -348,7 +348,7 @@ app
   });
 
 app
-  .route("users/:user_email")
+  .route("/users/:user_email")
   .get(async (req, res, next) => {
     const { user_email } = req.params;
     const payload = { data: null };
@@ -358,7 +358,6 @@ app
       omit: { password: true },
     });
 
-    console.log(payload.data);
     const is_user_missing = !payload.data;
     if (is_user_missing) {
       return next(new NotFoundError("User not found."));
