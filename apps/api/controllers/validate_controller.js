@@ -1,5 +1,5 @@
 import bcrypt from "bcrypt";
-import { body, matchedData, validationResult } from "express-validator";
+import { body, matchedData, oneOf, validationResult } from "express-validator";
 import {
   BAD_REQUEST,
   BLOG_CONTENT_MAX_LENGTH,
@@ -153,6 +153,8 @@ export const check_login = [
 ];
 
 export const check_updated_user = [
-  body("name").optional().trim().notEmpty().withMessage(`Name ${empty_error}`),
-  body("bio").optional().trim().notEmpty().withMessage(`Bio ${empty_error}`),
+  oneOf([
+    body("name").trim().notEmpty().withMessage(`Name ${empty_error}`),
+    body("bio").trim().notEmpty().withMessage(`Bio ${empty_error}`),
+  ]),
 ];
