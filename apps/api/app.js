@@ -32,6 +32,7 @@ import {
   check_signup,
   check_signup_email_collision,
   check_updated_blog,
+  check_updated_user,
   reject_errors_for,
 } from "./controllers/validate_controller.js";
 import { prisma, prisma_x } from "./db/prisma.js";
@@ -365,32 +366,36 @@ app
 
     res.json(payload);
   })
-  .put(async (req, res, next) => {
-    const { user_email } = req.params;
-    const updated_user = req.body;
+  .put(
+    check_updated_user,
+    reject_errors_for("updating user"),
+    async (req, res, next) => {
+      const { user_email } = req.params;
+      const updated_user = matchedData(req);
 
-    if (!updated_user) {
-      return next(new BadRequestError("Missing new user information."));
-    }
-
-    try {
-      const data = await prisma.users.update({
-        where: { email: user_email },
-        data: { ...updated_user },
-        omit: { password: true },
-      });
-      res.json({ data });
-    } catch (error) {
-      const is_user_missing =
-        error.meta?.modelName === "users" &&
-        error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
-      if (is_user_missing) {
-        next(new NotFoundError("User not found."));
-      } else {
-        next(error);
+      if (!updated_user) {
+        return next(new BadRequestError("Missing new user information."));
       }
-    }
-  })
+
+      try {
+        const data = await prisma.users.update({
+          where: { email: user_email },
+          data: { ...updated_user },
+          omit: { password: true },
+        });
+        res.json({ data });
+      } catch (error) {
+        const is_user_missing =
+          error.meta?.modelName === "users" &&
+          error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
+        if (is_user_missing) {
+          next(new NotFoundError("User not found."));
+        } else {
+          next(error);
+        }
+      }
+    },
+  )
   .delete(async (req, res, next) => {
     const { user_email } = req.params;
 
