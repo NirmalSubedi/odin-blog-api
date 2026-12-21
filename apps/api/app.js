@@ -4,8 +4,6 @@ import {
   CREATED,
   JSON_MAX_LIMIT,
   MISSING_REQUIRED_DEPENDENCY_FAIL,
-  NO_CONTENT,
-  NOT_FOUND,
   PORT,
 } from "./config.js";
 import {
@@ -36,7 +34,6 @@ import {
   reject_errors_for,
 } from "./controllers/validate_controller.js";
 import { prisma, prisma_x } from "./db/prisma.js";
-import { BadRequestError } from "./errors/BadRequestError.js";
 import { NotFoundError } from "./errors/NotFoundError.js";
 
 const app = express();
@@ -371,7 +368,8 @@ app
     reject_errors_for("updating user"),
     async (req, res, next) => {
       const { user_email } = req.params;
-      const updated_user = matchedData(req);
+      const updated_user = matchedData(req, { includeOptionals: true });
+      console.log({ updated_user });
 
       try {
         const data = await prisma.users.update({

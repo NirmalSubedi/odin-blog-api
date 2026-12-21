@@ -1,5 +1,5 @@
 import bcrypt from "bcrypt";
-import { body, matchedData, oneOf, validationResult } from "express-validator";
+import { body, matchedData, validationResult } from "express-validator";
 import {
   BAD_REQUEST,
   BLOG_CONTENT_MAX_LENGTH,
