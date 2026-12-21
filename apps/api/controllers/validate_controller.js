@@ -7,7 +7,9 @@ import {
   COMMENT_TEXT_MAX_LENGTH,
   SALT_LENGTH,
   UNIQUE_CONSTRAINT_FAIL,
+  USER_BIO_MAX_LENGTH,
   USER_EMAIL_MAX_LENGTH,
+  USER_NAME_MAX_LENGTH,
   USER_PASSWORD_MAX_LENGTH,
   USER_PASSWORD_MIN_LENGTH,
   USER_PASSWORD_MIN_LOWER_CASE,
@@ -155,6 +157,18 @@ export const check_login = [
 ];
 
 export const check_updated_user = [
-  body("name").trim().notEmpty().withMessage(`Name ${empty_error}`).optional(),
-  body("bio").trim().notEmpty().withMessage(`Bio ${empty_error}`).optional(),
+  body("name")
+    .optional()
+    .trim()
+    .notEmpty()
+    .withMessage(`Name ${empty_error}`)
+    .isLength({ max: USER_NAME_MAX_LENGTH })
+    .withMessage(`Name must not exceed ${USER_NAME_MAX_LENGTH} characters.`),
+  body("bio")
+    .optional()
+    .trim()
+    .notEmpty()
+    .withMessage(`Bio ${empty_error}`)
+    .isLength({ max: USER_BIO_MAX_LENGTH })
+    .withMessage(`Bio must not exceed ${USER_BIO_MAX_LENGTH} characters.`),
 ];
