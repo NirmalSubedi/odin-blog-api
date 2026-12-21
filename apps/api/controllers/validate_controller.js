@@ -5,15 +5,15 @@ import {
   BLOG_CONTENT_MAX_LENGTH,
   BLOG_TITLE_MAX_LENGTH,
   COMMENT_TEXT_MAX_LENGTH,
-  EMAIL_MAX_LENGTH,
-  PASSWORD_MAX_LENGTH,
-  PASSWORD_MIN_LENGTH,
-  PASSWORD_MIN_LOWER_CASE,
-  PASSWORD_MIN_NUMBERS,
-  PASSWORD_MIN_SYMBOLS,
-  PASSWORD_MIN_UPPER_CASE,
   SALT_LENGTH,
   UNIQUE_CONSTRAINT_FAIL,
+  USER_EMAIL_MAX_LENGTH,
+  USER_PASSWORD_MAX_LENGTH,
+  USER_PASSWORD_MIN_LENGTH,
+  USER_PASSWORD_MIN_LOWER_CASE,
+  USER_PASSWORD_MIN_NUMBERS,
+  USER_PASSWORD_MIN_SYMBOLS,
+  USER_PASSWORD_MIN_UPPER_CASE,
 } from "../config.js";
 import { prisma } from "../db/prisma.js";
 import { ConflictError } from "../errors/ConflictError.js";
@@ -45,8 +45,8 @@ const get_email_field_chain = () =>
     .trim()
     .notEmpty()
     .withMessage(`Email ${empty_error}`)
-    .isLength({ max: EMAIL_MAX_LENGTH })
-    .withMessage(`Email must not exceed ${EMAIL_MAX_LENGTH} characters.`)
+    .isLength({ max: USER_EMAIL_MAX_LENGTH })
+    .withMessage(`Email must not exceed ${USER_EMAIL_MAX_LENGTH} characters.`)
     .isEmail()
     .withMessage(
       "Email must be formatted correctly (e.g., johndoe@example.com).",
@@ -57,17 +57,19 @@ const get_password_field_chain = () =>
     .trim()
     .notEmpty()
     .withMessage(`Password ${empty_error}`)
-    .isLength({ max: PASSWORD_MAX_LENGTH })
-    .withMessage(`Password must not exceed ${PASSWORD_MAX_LENGTH} characters.`)
+    .isLength({ max: USER_PASSWORD_MAX_LENGTH })
+    .withMessage(
+      `Password must not exceed ${USER_PASSWORD_MAX_LENGTH} characters.`,
+    )
     .isStrongPassword({
-      minLength: PASSWORD_MIN_LENGTH,
-      minLowerCase: PASSWORD_MIN_LOWER_CASE,
-      minUppercase: PASSWORD_MIN_UPPER_CASE,
-      minNumbers: PASSWORD_MIN_NUMBERS,
-      minSymbols: PASSWORD_MIN_SYMBOLS,
+      minLength: USER_PASSWORD_MIN_LENGTH,
+      minLowerCase: USER_PASSWORD_MIN_LOWER_CASE,
+      minUppercase: USER_PASSWORD_MIN_UPPER_CASE,
+      minNumbers: USER_PASSWORD_MIN_NUMBERS,
+      minSymbols: USER_PASSWORD_MIN_SYMBOLS,
     })
     .withMessage(
-      `Password must at least be ${PASSWORD_MIN_LENGTH} characters long with ${PASSWORD_MIN_UPPER_CASE} uppercase character, ${PASSWORD_MIN_LOWER_CASE} lowercase character, ${PASSWORD_MIN_NUMBERS} number, and ${PASSWORD_MIN_SYMBOLS} symbol.`,
+      `Password must at least be ${USER_PASSWORD_MIN_LENGTH} characters long with ${USER_PASSWORD_MIN_UPPER_CASE} uppercase character, ${USER_PASSWORD_MIN_LOWER_CASE} lowercase character, ${USER_PASSWORD_MIN_NUMBERS} number, and ${USER_PASSWORD_MIN_SYMBOLS} symbol.`,
     );
 
 const get_blog_title_field_chain = () =>

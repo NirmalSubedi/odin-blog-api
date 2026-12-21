@@ -28,13 +28,13 @@ export const JWT_EXPIRES_IN = "1 day";
 export const JSON_MAX_LIMIT = "100kb"; // Default value of express
 
 // Form constraints
-export const EMAIL_MAX_LENGTH = 254;
-export const PASSWORD_MAX_LENGTH = 18;
-export const PASSWORD_MIN_LENGTH = 8;
-export const PASSWORD_MIN_LOWER_CASE = 1;
-export const PASSWORD_MIN_UPPER_CASE = 1;
-export const PASSWORD_MIN_NUMBERS = 1;
-export const PASSWORD_MIN_SYMBOLS = 1;
+export const USER_EMAIL_MAX_LENGTH = 254;
+export const USER_PASSWORD_MAX_LENGTH = 18;
+export const USER_PASSWORD_MIN_LENGTH = 8;
+export const USER_PASSWORD_MIN_LOWER_CASE = 1;
+export const USER_PASSWORD_MIN_UPPER_CASE = 1;
+export const USER_PASSWORD_MIN_NUMBERS = 1;
+export const USER_PASSWORD_MIN_SYMBOLS = 1;
 export const BLOG_TITLE_MAX_LENGTH = 250;
 export const BLOG_CONTENT_MAX_LENGTH = 5000;
 export const COMMENT_TEXT_MAX_LENGTH = 5000;
