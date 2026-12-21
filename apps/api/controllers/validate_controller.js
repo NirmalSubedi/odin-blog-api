@@ -153,8 +153,6 @@ export const check_login = [
 ];
 
 export const check_updated_user = [
-  oneOf([
-    body("name").trim().notEmpty().withMessage(`Name ${empty_error}`),
-    body("bio").trim().notEmpty().withMessage(`Bio ${empty_error}`),
-  ]),
+  body("name").trim().notEmpty().withMessage(`Name ${empty_error}`).optional(),
+  body("bio").trim().notEmpty().withMessage(`Bio ${empty_error}`).optional(),
 ];
