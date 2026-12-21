@@ -358,6 +358,7 @@ app
       omit: { password: true },
     });
 
+    console.log(payload.data);
     const is_user_missing = !payload.data;
     if (is_user_missing) {
       return next(new NotFoundError("User not found."));
