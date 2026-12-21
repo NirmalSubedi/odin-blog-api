@@ -373,10 +373,6 @@ app
       const { user_email } = req.params;
       const updated_user = matchedData(req);
 
-      if (!updated_user) {
-        return next(new BadRequestError("Missing new user information."));
-      }
-
       try {
         const data = await prisma.users.update({
           where: { email: user_email },
