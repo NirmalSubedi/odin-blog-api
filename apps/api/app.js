@@ -368,8 +368,7 @@ app
     reject_errors_for("updating user"),
     async (req, res, next) => {
       const { user_email } = req.params;
-      const updated_user = matchedData(req, { includeOptionals: true });
-      console.log({ updated_user });
+      const updated_user = matchedData(req);
 
       try {
         const data = await prisma.users.update({
