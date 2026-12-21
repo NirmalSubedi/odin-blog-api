@@ -151,3 +151,8 @@ export const check_login = [
   get_email_field_chain(),
   get_password_field_chain(),
 ];
+
+export const check_updated_user = [
+  body("name").optional().trim().notEmpty().withMessage(`Name ${empty_error}`),
+  body("bio").optional().trim().notEmpty().withMessage(`Bio ${empty_error}`),
+];
