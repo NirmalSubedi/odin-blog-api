@@ -38,3 +38,5 @@ export const PASSWORD_MIN_SYMBOLS = 1;
 export const BLOG_TITLE_MAX_LENGTH = 250;
 export const BLOG_CONTENT_MAX_LENGTH = 5000;
 export const COMMENT_TEXT_MAX_LENGTH = 5000;
+export const USER_BIO_MAX_LENGTH = 500;
+export const USER_NAME_MAX_LENGTH = 100;
