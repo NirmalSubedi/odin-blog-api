@@ -106,7 +106,7 @@ export const check_comment = [
     .notEmpty()
     .withMessage(`Comment ${empty_error}`)
     .isLength({ max: COMMENT_TEXT_MAX_LENGTH })
-    .withMessage(warn_max_msg("Content", COMMENT_TEXT_MAX_LENGTH)),
+    .withMessage(warn_max_msg("Comment", COMMENT_TEXT_MAX_LENGTH)),
 ];
 
 export const check_signup = [
