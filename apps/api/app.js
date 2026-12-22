@@ -396,7 +396,7 @@ app
     const payload = { data: { deleted_user_id: null } };
 
     try {
-      const user = await prisma.users.delete({
+      await prisma.users.delete({
         where: { email: user_email },
         omit: { password: true },
       });
