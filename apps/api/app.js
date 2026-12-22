@@ -12,6 +12,7 @@ import {
   post__signup,
 } from "./controllers/auth_controller.js";
 import {
+  delete__blog,
   get__blog,
   get__blogs,
   post__blogs,
@@ -64,34 +65,7 @@ app.route("/users").get(get__users);
 
 app.route("/blogs").get(get__blogs).post(post__blogs);
 
-app
-  .route("/blogs/:blog_id")
-  .get(get__blog)
-  .put(put__blog)
-  .delete(auth_user, async (req, res, next) => {
-    const { blog_id } = req.params;
-    const payload = { data: { deleted_blog_id: null } };
-
-    try {
-      await prisma.blogs.delete({
-        where: { id: Number(blog_id), author_id: req.user.id },
-      });
-
-      payload.data.deleted_blog_id = blog_id;
-      res.json(payload);
-    } catch (error) {
-      const is_blog_missing =
-        error.meta?.modelName === "blogs" &&
-        error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
-      if (is_blog_missing) {
-        next(
-          new NotFoundError("The blog you are deleting could not be found."),
-        );
-      } else {
-        next(error);
-      }
-    }
-  });
+app.route("/blogs/:blog_id").get(get__blog).put(put__blog).delete(delete__blog);
 
 app
   .route("/:blog_id/comments")
