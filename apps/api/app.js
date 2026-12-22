@@ -347,13 +347,13 @@ app
   });
 
 app
-  .route("/users/:user_email")
+  .route("/users/:user_id")
   .get(async (req, res, next) => {
-    const { user_email } = req.params;
+    const { user_id } = req.params;
     const payload = { data: null };
 
     payload.data = await prisma.users.findFirst({
-      where: { email: user_email },
+      where: { email: user_id },
       omit: { password: true },
     });
 
@@ -369,12 +369,12 @@ app
     check_updated_user,
     reject_errors_for("updating user"),
     async (req, res, next) => {
-      const { user_email } = req.params;
+      const { user_id } = req.params;
       const updated_user = matchedData(req);
 
       try {
         const data = await prisma.users.update({
-          where: { email: user_email, id: req.user.id },
+          where: { id: req.user.id },
           data: { ...updated_user },
           omit: { password: true },
         });
@@ -392,16 +392,16 @@ app
     },
   )
   .delete(auth_user, async (req, res, next) => {
-    const { user_email } = req.params;
+    const { user_id } = req.params;
     const payload = { data: { deleted_user_id: null } };
 
     try {
       await prisma.users.delete({
-        where: { email: user_email, id: req.user.id },
+        where: { id: req.user.id },
         omit: { password: true },
       });
 
-      payload.data.deleted_user_id = user_email;
+      payload.data.deleted_user_id = user_id;
       res.json(payload);
     } catch (error) {
       const is_user_missing =
