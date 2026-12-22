@@ -64,31 +64,27 @@ const app = express();
 
 app.use(express.json({ limit: JSON_MAX_LIMIT }));
 
-app.route("/signup").post(post__signup);
-
-app.route("/login").post(post__login);
-
 app.get("/", auth_user, (req, res) =>
   res.json({ data: req.user, message: "Authenticated via json web token." }),
 );
 
+app.route("/signup").post(post__signup);
+app.route("/login").post(post__login);
+
 app.route("/users").get(get__users);
+app.route("/users/:user_id").get(get__user).put(put__user).delete(delete__user);
 
 app.route("/blogs").get(get__blogs).post(post__blog);
-
 app.route("/blogs/:blog_id").get(get__blog).put(put__blog).delete(delete__blog);
 
 app
   .route("/:blog_id/comments")
   .get(get__blog_comments)
   .post(post__blog_comment);
-
 app
   .route("/comments/:comment_id")
   .put(put__blog_comment)
   .delete(delete__blog_comment);
-
-app.route("/users/:user_id").get(get__user).put(put__user).delete(delete__user);
 
 app.use(missing_resource_response);
 
