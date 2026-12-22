@@ -1,19 +1,5 @@
 import express from "express";
 import { JSON_MAX_LIMIT, PORT } from "./config.js";
-import { post__login, post__signup } from "./controllers/auth_controller.js";
-import {
-  delete__blog,
-  get__blog,
-  get__blogs,
-  post__blog,
-  put__blog,
-} from "./controllers/blogs_controller.js";
-import {
-  delete__blog_comment,
-  get__blog_comments,
-  post__blog_comment,
-  put__blog_comment,
-} from "./controllers/comments_controller.js";
 import {
   bad_request_handler,
   conflict_handler,
@@ -27,12 +13,6 @@ import {
   unauthorized_handler,
 } from "./controllers/error_controller.js";
 import { missing_resource_response } from "./controllers/global_controller.js";
-import {
-  delete__user,
-  get__user,
-  get__users,
-  put__user,
-} from "./controllers/users_controller.js";
 import { auth_router } from "./routes/auth_router.js";
 import { blogs_router } from "./routes/blogs_router.js";
 import { comments_router } from "./routes/comments_router.js";
