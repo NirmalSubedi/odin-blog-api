@@ -397,7 +397,7 @@ app
 
     try {
       await prisma.users.delete({
-        where: { email: user_email },
+        where: { email: user_email, id: req.user.id },
         omit: { password: true },
       });
 
