@@ -22,9 +22,7 @@ const app = express();
 
 app.use(express.json({ limit: JSON_MAX_LIMIT }));
 
-app
-  .route("/")
-  .get((req, res) => res.json({ data: "Welcome to the blog api!" }));
+app.get("/", (req, res) => res.json({ data: "Welcome to the blog api!" }));
 app.use(auth_router);
 app.use(users_router);
 app.use(blogs_router);
