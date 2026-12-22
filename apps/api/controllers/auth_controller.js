@@ -14,6 +14,7 @@ import { JwtExpiredError } from "../errors/JwtExpiredError.js";
 import { NotFoundError } from "../errors/NotFoundError.js";
 import { UnauthorizedError } from "../errors/UnauthorizedError.js";
 import {
+  check_login,
   check_signup,
   check_signup_email_collision,
   reject_errors_for,
@@ -131,37 +132,41 @@ const local_strategy = () => {
 
 passport.use(local_strategy());
 
-export const post__login = (req, res, next) => {
-  passport.authenticate(
-    "local",
-    { session: false },
-    async (error, user, info) => {
-      if (error) {
-        return next(error);
-      }
-
-      if (info) {
-        console.warn(import.meta.url, `At post__login, Unaccounted info: `, {
-          info,
-        });
-      }
-
-      try {
-        if (user) {
-          const { data } = await issue_jwt_to(user);
-          res.json({ data });
-        } else {
-          next(
-            UnauthorizedError(
-              "Unable to log in user, since user data is missing.",
-            ),
-          );
+export const post__login = [
+  check_login,
+  reject_errors_for("log in"),
+  (req, res, next) => {
+    passport.authenticate(
+      "local",
+      { session: false },
+      async (error, user, info) => {
+        if (error) {
+          return next(error);
         }
-      } catch (error) {
-        res
-          .status(error.status_code ?? INTERNAL_SERVER_ERROR)
-          .json({ data: null, message: error.message });
-      }
-    },
-  )(req, res, next);
-};
+
+        if (info) {
+          console.warn(import.meta.url, `At post__login, Unaccounted info: `, {
+            info,
+          });
+        }
+
+        try {
+          if (user) {
+            const { data } = await issue_jwt_to(user);
+            res.json({ data });
+          } else {
+            next(
+              UnauthorizedError(
+                "Unable to log in user, since user data is missing.",
+              ),
+            );
+          }
+        } catch (error) {
+          res
+            .status(error.status_code ?? INTERNAL_SERVER_ERROR)
+            .json({ data: null, message: error.message });
+        }
+      },
+    )(req, res, next);
+  },
+];

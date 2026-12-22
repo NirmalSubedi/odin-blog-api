@@ -44,7 +44,7 @@ app.use(express.json({ limit: JSON_MAX_LIMIT }));
 
 app.route("/signup").post(post__signup);
 
-app.route("/login").post(check_login, reject_errors_for("log in"), post__login);
+app.route("/login").post(post__login);
 
 app.get("/", auth_user, (req, res) =>
   res.json({ data: req.user, message: "Authenticated via json web token." }),
