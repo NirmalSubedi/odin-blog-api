@@ -39,7 +39,7 @@ export const get__blogs = [
   },
 ];
 
-export const post__blogs = [
+export const post__blog = [
   auth_user,
   check_new_blog,
   reject_errors_for("blog creation"),

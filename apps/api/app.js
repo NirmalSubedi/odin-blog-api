@@ -15,7 +15,7 @@ import {
   delete__blog,
   get__blog,
   get__blogs,
-  post__blogs,
+  post__blog,
   put__blog,
 } from "./controllers/blogs_controller.js";
 import {
@@ -67,7 +67,7 @@ app.get("/", auth_user, (req, res) =>
 
 app.route("/users").get(get__users);
 
-app.route("/blogs").get(get__blogs).post(post__blogs);
+app.route("/blogs").get(get__blogs).post(post__blog);
 
 app.route("/blogs/:blog_id").get(get__blog).put(put__blog).delete(delete__blog);
 
