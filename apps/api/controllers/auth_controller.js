@@ -49,7 +49,7 @@ const jwt_strategy = () => {
       omit: { password: true },
     });
     if (!user) {
-      return done(new NotFoundError("User not found."));
+      return done(new NotFoundError("User account not found."));
     }
 
     return done(null, user);
