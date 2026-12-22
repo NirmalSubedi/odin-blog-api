@@ -64,9 +64,9 @@ const app = express();
 
 app.use(express.json({ limit: JSON_MAX_LIMIT }));
 
-app.get("/", auth_user, (req, res) =>
-  res.json({ data: req.user, message: "Authenticated via json web token." }),
-);
+app
+  .route("/")
+  .get((req, res) => res.json({ data: "Welcome to the blog api!" }));
 
 app.route("/signup").post(post__signup);
 app.route("/login").post(post__login);
