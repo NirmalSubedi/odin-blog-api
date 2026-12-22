@@ -393,6 +393,7 @@ app
   )
   .delete(auth_user, async (req, res, next) => {
     const { user_email } = req.params;
+    const payload = { data: { deleted_user_id: null } };
 
     try {
       const user = await prisma.users.delete({
@@ -400,7 +401,8 @@ app
         omit: { password: true },
       });
 
-      res.json({ data: user });
+      payload.data.deleted_user_id = user_id;
+      res.json(payload);
     } catch (error) {
       const is_user_missing =
         error.meta?.modelName === "users" &&
