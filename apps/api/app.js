@@ -42,14 +42,7 @@ const app = express();
 
 app.use(express.json({ limit: JSON_MAX_LIMIT }));
 
-app
-  .route("/signup")
-  .post(
-    check_signup,
-    check_signup_email_collision,
-    reject_errors_for("sign up"),
-    post__signup,
-  );
+app.route("/signup").post(post__signup);
 
 app.route("/login").post(check_login, reject_errors_for("log in"), post__login);
 

@@ -9,6 +9,11 @@ import { JwtError } from "../errors/JwtError.js";
 import { JwtExpiredError } from "../errors/JwtExpiredError.js";
 import { NotFoundError } from "../errors/NotFoundError.js";
 import { UnauthorizedError } from "../errors/UnauthorizedError.js";
+import {
+  check_signup,
+  check_signup_email_collision,
+  reject_errors_for,
+} from "./validate_controller.js";
 
 const issue_jwt_to = (user) => {
   return new Promise((resolve, reject) => {
@@ -84,14 +89,19 @@ export const auth_user = (req, res, next) => {
   })(req, res, next);
 };
 
-export const post__signup = async (req, res, next) => {
-  try {
-    const { data } = await issue_jwt_to(req.user);
-    res.status(CREATED).json({ data });
-  } catch (error) {
-    next(error);
-  }
-};
+export const post__signup = [
+  check_signup,
+  check_signup_email_collision,
+  reject_errors_for("sign up"),
+  async (req, res, next) => {
+    try {
+      const { data } = await issue_jwt_to(req.user);
+      res.status(CREATED).json({ data });
+    } catch (error) {
+      next(error);
+    }
+  },
+];
 
 const local_strategy = () => {
   const config = { usernameField: "email" };
