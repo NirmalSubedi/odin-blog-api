@@ -47,11 +47,11 @@ app
   .post(
     check_signup,
     check_signup_email_collision,
-    reject_errors_for("signup"),
+    reject_errors_for("sign up"),
     post__signup,
   );
 
-app.route("/login").post(check_login, reject_errors_for("login"), post__login);
+app.route("/login").post(check_login, reject_errors_for("log in"), post__login);
 
 app.get("/", auth_user, (req, res) =>
   res.json({ data: req.user, message: "Authenticated via json web token." }),
@@ -252,7 +252,7 @@ app
   .post(
     auth_user,
     check_comment,
-    reject_errors_for("creating comment"),
+    reject_errors_for("comment creation"),
     async (req, res, next) => {
       const { blog_id } = req.params;
       const blog_comment = req.body;
@@ -294,7 +294,7 @@ app
   .put(
     auth_user,
     check_comment,
-    reject_errors_for("comment creation"),
+    reject_errors_for("comment update"),
     async (req, res, next) => {
       const { comment_id } = req.params;
       const updated_blog_comment = matchedData(req);
@@ -369,7 +369,7 @@ app
   .put(
     auth_user,
     check_updated_user,
-    reject_errors_for("updating user"),
+    reject_errors_for("user update"),
     async (req, res, next) => {
       const { user_id } = req.params;
       const updated_user = matchedData(req);
