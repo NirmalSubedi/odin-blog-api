@@ -376,7 +376,7 @@ app
 
       if (user_id !== req.user.id)
         return next(
-          new ForbiddenError("You are not authorized to update this user."),
+          new ForbiddenError("You are forbidden from updating this user."),
         );
 
       try {
