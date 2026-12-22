@@ -154,7 +154,9 @@ app
 
     const is_blog_missing = !payload.data;
     if (is_blog_missing) {
-      return next(new NotFoundError("Blog not found."));
+      return next(
+        new NotFoundError("The blog you are looking for could not be found."),
+      );
     }
 
     res.json(payload);
