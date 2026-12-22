@@ -96,8 +96,8 @@ export const check_new_blog = [
 ];
 
 export const check_updated_blog = [
-  get_blog_title_field_chain(),
-  get_blog_content_field_chain(),
+  get_blog_title_field_chain().optional(),
+  get_blog_content_field_chain().optional(),
 ];
 
 export const check_comment = [
