@@ -348,7 +348,9 @@ app
         error.meta?.modelName === "comments" &&
         error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
       if (is_comment_missing) {
-        next(new NotFoundError("Comment not found."));
+        next(
+          new NotFoundError("The comment you are deleting could not be found."),
+        );
       } else {
         next(error);
       }
