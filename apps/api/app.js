@@ -35,6 +35,7 @@ import {
 } from "./controllers/users_controller.js";
 import { auth_router } from "./routes/auth_router.js";
 import { blogs_router } from "./routes/blogs_router.js";
+import { comments_router } from "./routes/comments_router.js";
 import { users_router } from "./routes/users_router.js";
 
 const app = express();
@@ -47,15 +48,7 @@ app
 app.use("/", auth_router);
 app.use(users_router);
 app.use(blogs_router);
-
-app
-  .route("/:blog_id/comments")
-  .get(get__blog_comments)
-  .post(post__blog_comment);
-app
-  .route("/comments/:comment_id")
-  .put(put__blog_comment)
-  .delete(delete__blog_comment);
+app.use(comments_router);
 
 app.use(missing_resource_response);
 
