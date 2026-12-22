@@ -391,7 +391,7 @@ app
       }
     },
   )
-  .delete(async (req, res, next) => {
+  .delete(auth_user, async (req, res, next) => {
     const { user_email } = req.params;
 
     try {
@@ -399,6 +399,7 @@ app
         where: { email: user_email },
         omit: { password: true },
       });
+
       res.json({ data: user });
     } catch (error) {
       const is_user_missing =
