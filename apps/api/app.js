@@ -1,11 +1,6 @@
 import express from "express";
-import {
-  JSON_MAX_LIMIT, PORT
-} from "./config.js";
-import {
-  post__login,
-  post__signup
-} from "./controllers/auth_controller.js";
+import { JSON_MAX_LIMIT, PORT } from "./config.js";
+import { post__login, post__signup } from "./controllers/auth_controller.js";
 import {
   delete__blog,
   get__blog,
@@ -31,15 +26,14 @@ import {
   server_error_handler,
   unauthorized_handler,
 } from "./controllers/error_controller.js";
-import {
-  missing_resource_response
-} from "./controllers/global_controller.js";
+import { missing_resource_response } from "./controllers/global_controller.js";
 import {
   delete__user,
   get__user,
   get__users,
   put__user,
 } from "./controllers/users_controller.js";
+import { auth_router } from "./routes/auth_router.js";
 
 const app = express();
 
@@ -48,10 +42,7 @@ app.use(express.json({ limit: JSON_MAX_LIMIT }));
 app
   .route("/")
   .get((req, res) => res.json({ data: "Welcome to the blog api!" }));
-
-app.route("/signup").post(post__signup);
-app.route("/login").post(post__login);
-
+app.use("/", auth_router);
 app.route("/users").get(get__users);
 app.route("/users/:user_id").get(get__user).put(put__user).delete(delete__user);
 
