@@ -21,6 +21,8 @@ import { prisma } from "../db/prisma.js";
 import { ConflictError } from "../errors/ConflictError.js";
 
 const empty_error = "must be filled.";
+const warn_max_msg = (field, max) =>
+  `${field} must not exceed ${max} characters.`;
 
 export const reject_errors_for = (action) => (req, res, next) => {
   const errors = validationResult(req);
@@ -48,7 +50,7 @@ const get_email_field_chain = () =>
     .notEmpty()
     .withMessage(`Email ${empty_error}`)
     .isLength({ max: USER_EMAIL_MAX_LENGTH })
-    .withMessage(`Email must not exceed ${USER_EMAIL_MAX_LENGTH} characters.`)
+    .withMessage(warn_max_msg("Email", USER_EMAIL_MAX_LENGTH))
     .isEmail()
     .withMessage(
       "Email must be formatted correctly (e.g., johndoe@example.com).",
@@ -60,9 +62,7 @@ const get_password_field_chain = () =>
     .notEmpty()
     .withMessage(`Password ${empty_error}`)
     .isLength({ max: USER_PASSWORD_MAX_LENGTH })
-    .withMessage(
-      `Password must not exceed ${USER_PASSWORD_MAX_LENGTH} characters.`,
-    )
+    .withMessage(warn_max_msg("Password", USER_PASSWORD_MAX_LENGTH))
     .isStrongPassword({
       minLength: USER_PASSWORD_MIN_LENGTH,
       minLowerCase: USER_PASSWORD_MIN_LOWER_CASE,
@@ -80,7 +80,7 @@ const get_blog_title_field_chain = () =>
     .notEmpty()
     .withMessage(`Title ${empty_error}`)
     .isLength({ max: BLOG_TITLE_MAX_LENGTH })
-    .withMessage(`Title must not exceed ${BLOG_TITLE_MAX_LENGTH} characters.`);
+    .withMessage(warn_max_msg("Title", BLOG_TITLE_MAX_LENGTH));
 
 const get_blog_content_field_chain = () =>
   body("content")
@@ -88,9 +88,7 @@ const get_blog_content_field_chain = () =>
     .notEmpty()
     .withMessage(`Content ${empty_error}`)
     .isLength({ max: BLOG_CONTENT_MAX_LENGTH })
-    .withMessage(
-      `Content must not exceed ${BLOG_CONTENT_MAX_LENGTH} characters.`,
-    );
+    .withMessage(warn_max_msg("Content", BLOG_CONTENT_MAX_LENGTH));
 
 export const check_new_blog = [
   get_blog_title_field_chain(),
@@ -108,9 +106,7 @@ export const check_comment = [
     .notEmpty()
     .withMessage(`Comment ${empty_error}`)
     .isLength({ max: COMMENT_TEXT_MAX_LENGTH })
-    .withMessage(
-      `Content must not exceed ${COMMENT_TEXT_MAX_LENGTH} characters.`,
-    ),
+    .withMessage(warn_max_msg("Content", COMMENT_TEXT_MAX_LENGTH)),
 ];
 
 export const check_signup = [
@@ -163,12 +159,12 @@ export const check_updated_user = [
     .notEmpty()
     .withMessage(`Name ${empty_error}`)
     .isLength({ max: USER_NAME_MAX_LENGTH })
-    .withMessage(`Name must not exceed ${USER_NAME_MAX_LENGTH} characters.`),
+    .withMessage(warn_max_msg("Name", USER_NAME_MAX_LENGTH)),
   body("bio")
     .optional()
     .trim()
     .notEmpty()
     .withMessage(`Bio ${empty_error}`)
     .isLength({ max: USER_BIO_MAX_LENGTH })
-    .withMessage(`Bio must not exceed ${USER_BIO_MAX_LENGTH} characters.`),
+    .withMessage(warn_max_msg("Bio", USER_BIO_MAX_LENGTH)),
 ];
