@@ -11,7 +11,7 @@ import {
   post__login,
   post__signup,
 } from "./controllers/auth_controller.js";
-import { get__blogs } from "./controllers/blogs_controller.js";
+import { get__blogs, post__blogs } from "./controllers/blogs_controller.js";
 import {
   bad_request_handler,
   conflict_handler,
@@ -57,29 +57,7 @@ app.get("/", auth_user, (req, res) =>
 
 app.route("/users").get(get__users);
 
-app
-  .route("/blogs")
-  .get(get__blogs)
-  .post(
-    auth_user,
-    check_new_blog,
-    reject_errors_for("blog creation"),
-    async (req, res, next) => {
-      const blog = matchedData(req);
-      const { post_blog } = req.query;
-      const payload = { data: null };
-
-      payload.data = await prisma.blogs.create({
-        data: {
-          ...blog,
-          author_id: req.user.id,
-          posted_at: post_blog === "true" ? new Date() : null,
-        },
-      });
-
-      res.status(CREATED).json(payload);
-    },
-  );
+app.route("/blogs").get(get__blogs).post(post__blogs);
 
 app
   .route("/blogs/:blog_id")
