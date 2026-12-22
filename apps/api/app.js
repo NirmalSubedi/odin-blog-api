@@ -24,6 +24,7 @@ import {
   unauthorized_handler,
 } from "./controllers/error_controller.js";
 import { missing_resource_response } from "./controllers/global_controller.js";
+import { get__users } from "./controllers/users_controller.js";
 import {
   check_comment,
   check_login,
@@ -50,26 +51,7 @@ app.get("/", auth_user, (req, res) =>
   res.json({ data: req.user, message: "Authenticated via json web token." }),
 );
 
-app.route("/users").get(async (req, res) => {
-  const { take, skip, include_count } = req.query;
-  const payload = { data: null };
-  const options = {
-    omit: { password: true },
-    ...prisma_x.paginate(take, skip),
-  };
-
-  if (include_count === "true") {
-    const { count, data } = await prisma_x.users.findManyAndCount({
-      ...options,
-    });
-    payload.data = data;
-    payload.count = count;
-  } else {
-    payload.data = await prisma.users.findMany({ ...options });
-  }
-
-  res.json(payload);
-});
+app.route("/users").get(get__users);
 
 const assess_privacy = (req, res, next) => {
   req.is_private = req.query.is_private === "true";
