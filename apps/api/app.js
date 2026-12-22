@@ -18,6 +18,7 @@ import {
   post__blogs,
   put__blog,
 } from "./controllers/blogs_controller.js";
+import { get__blog_comments } from "./controllers/comments_controller.js";
 import {
   bad_request_handler,
   conflict_handler,
@@ -69,27 +70,7 @@ app.route("/blogs/:blog_id").get(get__blog).put(put__blog).delete(delete__blog);
 
 app
   .route("/:blog_id/comments")
-  .get(async (req, res) => {
-    const { blog_id } = req.params;
-    const { take, skip, include_count } = req.query;
-    const payload = { data: null };
-    const options = {
-      where: { blog_id: Number(blog_id) },
-      ...prisma_x.paginate(take, skip),
-    };
-
-    if (include_count === "true") {
-      const { count, data } = await prisma_x.comments.findManyAndCount({
-        ...options,
-      });
-      payload.data = data;
-      payload.count = count;
-    } else {
-      payload.data = await prisma.comments.findMany({ ...options });
-    }
-
-    res.json(payload);
-  })
+  .get(get__blog_comments)
   .post(
     auth_user,
     check_comment,
