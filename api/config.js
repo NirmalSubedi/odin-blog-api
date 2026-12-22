@@ -23,7 +23,7 @@ export const MISSING_REQUIRED_DEPENDENCY_FAIL = "P2025";
 
 // Server values
 export const SALT_LENGTH = 10;
-export const JWT_EXPIRES_IN = "1 day";
+export const JWT_EXPIRES_IN = "7 days";
 export const JSON_MAX_LIMIT = "100kb"; // Default value of express
 
 // Form constraints
