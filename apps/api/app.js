@@ -78,43 +78,42 @@ app.route("/users").get(async (req, res) => {
   res.json(payload);
 });
 
+const assess_privacy = (req, res, next) => {
+  req.is_private = req.query.is_private === "true";
+  if (req.is_private) {
+    auth_user(req, res, next);
+  } else {
+    next();
+  }
+};
+
 app
   .route("/blogs")
-  .get(
-    (req, res, next) => {
-      req.is_private = req.query.is_private === "true";
-      if (req.is_private) {
-        auth_user(req, res, next);
-      } else {
-        next();
-      }
-    },
-    async (req, res) => {
-      const { is_private } = req;
-      const { take, skip, include_count } = req.query;
-      const payload = { data: null };
-      const options = {
-        ...{
-          where: is_private
-            ? { author_id: req.user.id }
-            : { posted_at: { not: null } },
-        },
-        ...prisma_x.paginate(take, skip),
-      };
+  .get(assess_privacy, async (req, res) => {
+    const { is_private } = req;
+    const { take, skip, include_count } = req.query;
+    const payload = { data: null };
+    const options = {
+      ...{
+        where: is_private
+          ? { author_id: req.user.id }
+          : { posted_at: { not: null } },
+      },
+      ...prisma_x.paginate(take, skip),
+    };
 
-      if (include_count === "true") {
-        const { count, data } = await prisma_x.blogs.findManyAndCount({
-          ...options,
-        });
-        payload.data = data;
-        payload.count = count;
-      } else {
-        payload.data = await prisma.blogs.findMany({ ...options });
-      }
+    if (include_count === "true") {
+      const { count, data } = await prisma_x.blogs.findManyAndCount({
+        ...options,
+      });
+      payload.data = data;
+      payload.count = count;
+    } else {
+      payload.data = await prisma.blogs.findMany({ ...options });
+    }
 
-      res.json(payload);
-    },
-  )
+    res.json(payload);
+  })
   .post(
     auth_user,
     check_new_blog,
@@ -138,38 +137,28 @@ app
 
 app
   .route("/blogs/:blog_id")
-  .get(
-    (req, res, next) => {
-      req.is_private = req.query.is_private === "true";
-      if (req.is_private) {
-        auth_user(req, res, next);
-      } else {
-        next();
-      }
-    },
-    async (req, res, next) => {
-      const { blog_id } = req.params;
-      const { is_private } = req;
-      const payload = { data: null };
+  .get(assess_privacy, async (req, res, next) => {
+    const { blog_id } = req.params;
+    const { is_private } = req;
+    const payload = { data: null };
 
-      if (is_private) {
-        payload.data = await prisma.blogs.findFirst({
-          where: { id: Number(blog_id), author_id: req.user.id },
-        });
-      } else {
-        payload.data = await prisma.blogs.findFirst({
-          where: { id: Number(blog_id), posted_at: { not: null } },
-        });
-      }
+    if (is_private) {
+      payload.data = await prisma.blogs.findFirst({
+        where: { id: Number(blog_id), author_id: req.user.id },
+      });
+    } else {
+      payload.data = await prisma.blogs.findFirst({
+        where: { id: Number(blog_id), posted_at: { not: null } },
+      });
+    }
 
-      const is_blog_missing = !payload.data;
-      if (is_blog_missing) {
-        return next(new NotFoundError("Blog not found."));
-      }
+    const is_blog_missing = !payload.data;
+    if (is_blog_missing) {
+      return next(new NotFoundError("Blog not found."));
+    }
 
-      res.json(payload);
-    },
-  )
+    res.json(payload);
+  })
   .put(
     auth_user,
     check_updated_blog,
