@@ -1,15 +1,10 @@
 import express from "express";
-import { matchedData } from "express-validator";
 import {
-  CREATED,
-  JSON_MAX_LIMIT,
-  MISSING_REQUIRED_DEPENDENCY_FAIL,
-  PORT,
+  JSON_MAX_LIMIT, PORT
 } from "./config.js";
 import {
-  auth_user,
   post__login,
-  post__signup,
+  post__signup
 } from "./controllers/auth_controller.js";
 import {
   delete__blog,
@@ -37,8 +32,7 @@ import {
   unauthorized_handler,
 } from "./controllers/error_controller.js";
 import {
-  assess_privacy,
-  missing_resource_response,
+  missing_resource_response
 } from "./controllers/global_controller.js";
 import {
   delete__user,
@@ -46,19 +40,6 @@ import {
   get__users,
   put__user,
 } from "./controllers/users_controller.js";
-import {
-  check_comment,
-  check_login,
-  check_new_blog,
-  check_signup,
-  check_signup_email_collision,
-  check_updated_blog,
-  check_updated_user,
-  reject_errors_for,
-} from "./controllers/validate_controller.js";
-import { prisma, prisma_x } from "./db/prisma.js";
-import { ForbiddenError } from "./errors/ForbiddenError.js";
-import { NotFoundError } from "./errors/NotFoundError.js";
 
 const app = express();
 
