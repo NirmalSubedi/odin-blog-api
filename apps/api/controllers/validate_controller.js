@@ -114,8 +114,6 @@ export const check_signup = [
   get_password_field_chain(),
   body("confirm_password")
     .trim()
-    .notEmpty()
-    .withMessage(`Confirm password ${empty_error}`)
     .custom(
       (confirm_password, { req }) => req.body.password === confirm_password,
     )
