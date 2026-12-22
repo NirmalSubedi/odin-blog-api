@@ -1,6 +1,7 @@
 import {
   BAD_REQUEST,
   CONFLICT,
+  FORBIDDEN,
   INTERNAL_SERVER_ERROR,
   JSON_MAX_LIMIT,
   NOT_FOUND,
@@ -87,6 +88,11 @@ export const bad_request_handler = (error, req, res, next) => {
 
 export const conflict_handler = (error, req, res, next) => {
   if (error.status_code !== CONFLICT) return next(error);
+  res.status(error.status_code).json({ data: null, message: error.message });
+};
+
+export const forbidden_handler = (error, req, res, next) => {
+  if (error.status_code !== FORBIDDEN) return next(error);
   res.status(error.status_code).json({ data: null, message: error.message });
 };
 

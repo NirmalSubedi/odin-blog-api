@@ -378,6 +378,7 @@ app
           data: { ...updated_user },
           omit: { password: true },
         });
+
         res.json({ data });
       } catch (error) {
         const is_user_missing =
