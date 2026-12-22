@@ -87,7 +87,7 @@ export const auth_user = (req, res, next) => {
 export const post__signup = async (req, res, next) => {
   try {
     const { data } = await issue_jwt_to(req.user);
-    res.json({ data });
+    res.status(CREATED).json({ data });
   } catch (error) {
     next(error);
   }
