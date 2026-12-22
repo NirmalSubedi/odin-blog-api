@@ -403,6 +403,12 @@ app
     const { user_id } = req.params;
     const payload = { data: { deleted_user_id: null } };
 
+    if (user_id !== req.user.id) {
+      return next(
+        new ForbiddenError("You are forbidden from deleting this user."),
+      );
+    }
+
     try {
       await prisma.users.delete({
         where: { id: req.user.id },
