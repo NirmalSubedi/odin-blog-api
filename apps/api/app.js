@@ -23,7 +23,10 @@ import {
   server_error_handler,
   unauthorized_handler,
 } from "./controllers/error_controller.js";
-import { missing_resource_response } from "./controllers/global_controller.js";
+import {
+  assess_privacy,
+  missing_resource_response,
+} from "./controllers/global_controller.js";
 import { get__users } from "./controllers/users_controller.js";
 import {
   check_comment,
@@ -52,15 +55,6 @@ app.get("/", auth_user, (req, res) =>
 );
 
 app.route("/users").get(get__users);
-
-const assess_privacy = (req, res, next) => {
-  req.is_private = req.query.is_private === "true";
-  if (req.is_private) {
-    auth_user(req, res, next);
-  } else {
-    next();
-  }
-};
 
 app
   .route("/blogs")
