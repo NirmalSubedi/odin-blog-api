@@ -34,6 +34,7 @@ import {
   put__user,
 } from "./controllers/users_controller.js";
 import { auth_router } from "./routes/auth_router.js";
+import { blogs_router } from "./routes/blogs_router.js";
 import { users_router } from "./routes/users_router.js";
 
 const app = express();
@@ -45,8 +46,7 @@ app
   .get((req, res) => res.json({ data: "Welcome to the blog api!" }));
 app.use("/", auth_router);
 app.use(users_router);
-app.route("/blogs").get(get__blogs).post(post__blog);
-app.route("/blogs/:blog_id").get(get__blog).put(put__blog).delete(delete__blog);
+app.use(blogs_router);
 
 app
   .route("/:blog_id/comments")
