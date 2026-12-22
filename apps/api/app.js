@@ -353,7 +353,7 @@ app
     const payload = { data: null };
 
     payload.data = await prisma.users.findFirst({
-      where: { email: user_id },
+      where: { id: user_id },
       omit: { password: true },
     });
 
