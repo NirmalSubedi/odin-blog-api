@@ -401,7 +401,7 @@ app
         omit: { password: true },
       });
 
-      payload.data.deleted_user_id = user_id;
+      payload.data.deleted_user_id = user_email;
       res.json(payload);
     } catch (error) {
       const is_user_missing =
