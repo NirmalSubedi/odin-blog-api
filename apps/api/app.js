@@ -365,6 +365,7 @@ app
     res.json(payload);
   })
   .put(
+    auth_user,
     check_updated_user,
     reject_errors_for("updating user"),
     async (req, res, next) => {
