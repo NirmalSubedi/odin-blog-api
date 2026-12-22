@@ -381,7 +381,7 @@ app
 
       try {
         const data = await prisma.users.update({
-          where: { id: req.user.id },
+          where: { id: user_id },
           data: { ...updated_user },
           omit: { password: true },
         });
@@ -411,7 +411,7 @@ app
 
     try {
       await prisma.users.delete({
-        where: { id: req.user.id },
+        where: { id: user_id },
         omit: { password: true },
       });
 
