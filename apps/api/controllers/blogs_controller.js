@@ -1,6 +1,7 @@
 import { matchedData } from "express-validator";
 import { CREATED } from "../config.js";
 import { prisma, prisma_x } from "../db/prisma.js";
+import { NotFoundError } from "../errors/NotFoundError.js";
 import { auth_user } from "./auth_controller.js";
 import { assess_privacy } from "./global_controller.js";
 import { check_new_blog, reject_errors_for } from "./validate_controller.js";
@@ -52,5 +53,33 @@ export const post__blogs = [
     });
 
     res.status(CREATED).json(payload);
+  },
+];
+
+export const get__blog = [
+  assess_privacy,
+  async (req, res, next) => {
+    const { blog_id } = req.params;
+    const { is_private } = req;
+    const payload = { data: null };
+
+    if (is_private) {
+      payload.data = await prisma.blogs.findFirst({
+        where: { id: Number(blog_id), author_id: req.user.id },
+      });
+    } else {
+      payload.data = await prisma.blogs.findFirst({
+        where: { id: Number(blog_id), posted_at: { not: null } },
+      });
+    }
+
+    const is_blog_missing = !payload.data;
+    if (is_blog_missing) {
+      return next(
+        new NotFoundError("The blog you are looking for could not be found."),
+      );
+    }
+
+    res.json(payload);
   },
 ];

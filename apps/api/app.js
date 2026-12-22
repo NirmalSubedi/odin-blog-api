@@ -11,7 +11,11 @@ import {
   post__login,
   post__signup,
 } from "./controllers/auth_controller.js";
-import { get__blogs, post__blogs } from "./controllers/blogs_controller.js";
+import {
+  get__blog,
+  get__blogs,
+  post__blogs,
+} from "./controllers/blogs_controller.js";
 import {
   bad_request_handler,
   conflict_handler,
@@ -61,30 +65,7 @@ app.route("/blogs").get(get__blogs).post(post__blogs);
 
 app
   .route("/blogs/:blog_id")
-  .get(assess_privacy, async (req, res, next) => {
-    const { blog_id } = req.params;
-    const { is_private } = req;
-    const payload = { data: null };
-
-    if (is_private) {
-      payload.data = await prisma.blogs.findFirst({
-        where: { id: Number(blog_id), author_id: req.user.id },
-      });
-    } else {
-      payload.data = await prisma.blogs.findFirst({
-        where: { id: Number(blog_id), posted_at: { not: null } },
-      });
-    }
-
-    const is_blog_missing = !payload.data;
-    if (is_blog_missing) {
-      return next(
-        new NotFoundError("The blog you are looking for could not be found."),
-      );
-    }
-
-    res.json(payload);
-  })
+  .get(get__blog)
   .put(
     auth_user,
     check_updated_blog,
