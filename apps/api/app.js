@@ -269,14 +269,22 @@ app
           error.meta?.model === "blogs" &&
           error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
         if (is_blog_missing) {
-          return next(new NotFoundError("Blog not found."));
+          return next(
+            new NotFoundError(
+              "The blog you are commenting on could not be found.",
+            ),
+          );
         }
 
         const is_user_missing =
           error.meta?.model === "users" &&
           error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
         if (is_user_missing) {
-          return next(new NotFoundError("User not found."));
+          return next(
+            new NotFoundError(
+              "The user account could not be found to create the comment.",
+            ),
+          );
         }
 
         next(error);
