@@ -403,7 +403,9 @@ app
           error.meta?.modelName === "users" &&
           error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
         if (is_user_missing) {
-          next(new NotFoundError("User not found."));
+          next(
+            new NotFoundError("The user you are updating could not be found."),
+          );
         } else {
           next(error);
         }
