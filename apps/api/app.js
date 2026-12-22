@@ -370,7 +370,9 @@ app
 
     const is_user_missing = !payload.data;
     if (is_user_missing) {
-      return next(new NotFoundError("User not found."));
+      return next(
+        new NotFoundError("The user you are looking for could not be found."),
+      );
     }
 
     res.json(payload);
