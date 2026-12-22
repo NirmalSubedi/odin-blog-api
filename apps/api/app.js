@@ -11,6 +11,7 @@ import {
   post__login,
   post__signup,
 } from "./controllers/auth_controller.js";
+import { get__blogs } from "./controllers/blogs_controller.js";
 import {
   bad_request_handler,
   conflict_handler,
@@ -58,31 +59,7 @@ app.route("/users").get(get__users);
 
 app
   .route("/blogs")
-  .get(assess_privacy, async (req, res) => {
-    const { is_private } = req;
-    const { take, skip, include_count } = req.query;
-    const payload = { data: null };
-    const options = {
-      ...{
-        where: is_private
-          ? { author_id: req.user.id }
-          : { posted_at: { not: null } },
-      },
-      ...prisma_x.paginate(take, skip),
-    };
-
-    if (include_count === "true") {
-      const { count, data } = await prisma_x.blogs.findManyAndCount({
-        ...options,
-      });
-      payload.data = data;
-      payload.count = count;
-    } else {
-      payload.data = await prisma.blogs.findMany({ ...options });
-    }
-
-    res.json(payload);
-  })
+  .get(get__blogs)
   .post(
     auth_user,
     check_new_blog,
