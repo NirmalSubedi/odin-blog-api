@@ -35,6 +35,7 @@ import {
   reject_errors_for,
 } from "./controllers/validate_controller.js";
 import { prisma, prisma_x } from "./db/prisma.js";
+import { ForbiddenError } from "./errors/ForbiddenError.js";
 import { NotFoundError } from "./errors/NotFoundError.js";
 
 const app = express();
@@ -372,6 +373,11 @@ app
     async (req, res, next) => {
       const { user_id } = req.params;
       const updated_user = matchedData(req);
+
+      if (user_id !== req.user.id)
+        return next(
+          new ForbiddenError("You are not authorized to update this user."),
+        );
 
       try {
         const data = await prisma.users.update({
