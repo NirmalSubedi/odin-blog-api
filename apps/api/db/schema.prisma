@@ -35,5 +35,5 @@ model comments {
   blog_id   Int
   reader    users    @relation(fields: [reader_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
   reader_id String
-  posted_at DateTime @default(now()) @db.Timestamptz
+  posted_at DateTime @db.Timestamptz
 }
