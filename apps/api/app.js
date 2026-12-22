@@ -374,7 +374,7 @@ app
 
       try {
         const data = await prisma.users.update({
-          where: { email: user_email },
+          where: { email: user_email, id: req.user.id },
           data: { ...updated_user },
           omit: { password: true },
         });
