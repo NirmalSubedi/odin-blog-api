@@ -35,7 +35,7 @@ export const post__blog_comment = [
   reject_errors_for("comment creation"),
   async (req, res, next) => {
     const { blog_id } = req.params;
-    const blog_comment = req.body;
+    const blog_comment = matchedData(req);
     const payload = { data: null };
 
     try {
