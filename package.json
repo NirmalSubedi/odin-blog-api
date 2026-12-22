@@ -2,7 +2,9 @@
   "name": "odin-blog-api",
   "private": true,
   "workspaces": [
-    "apps/*"
+    "api",
+    "author",
+    "reader"
   ],
   "scripts": {}
 }
