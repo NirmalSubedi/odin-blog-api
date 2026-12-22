@@ -19,6 +19,7 @@ import {
   put__blog,
 } from "./controllers/blogs_controller.js";
 import {
+  delete__blog_comment,
   get__blog_comments,
   post__blog_comment,
   put__blog_comment,
@@ -80,36 +81,7 @@ app
 app
   .route("/comments/:comment_id")
   .put(put__blog_comment)
-  .delete(auth_user, async (req, res, next) => {
-    const { comment_id } = req.params;
-    const payload = { data: { deleted_comment_id: null } };
-
-    try {
-      await prisma.comments.delete({
-        where: {
-          id: Number(comment_id),
-          OR: [
-            { reader_id: req.user.id },
-            { blog: { author_id: req.user.id } },
-          ],
-        },
-      });
-
-      payload.data.deleted_comment_id = comment_id;
-      res.json(payload);
-    } catch (error) {
-      const is_comment_missing =
-        error.meta?.modelName === "comments" &&
-        error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
-      if (is_comment_missing) {
-        next(
-          new NotFoundError("The comment you are deleting could not be found."),
-        );
-      } else {
-        next(error);
-      }
-    }
-  });
+  .delete(delete__blog_comment);
 
 app
   .route("/users/:user_id")
