@@ -41,6 +41,7 @@ import {
   missing_resource_response,
 } from "./controllers/global_controller.js";
 import {
+  delete__user,
   get__user,
   get__users,
   put__user,
@@ -87,41 +88,7 @@ app
   .put(put__blog_comment)
   .delete(delete__blog_comment);
 
-app
-  .route("/users/:user_id")
-  .get(get__user)
-  .put(put__user)
-  .delete(auth_user, async (req, res, next) => {
-    const { user_id } = req.params;
-    const payload = { data: { deleted_user_id: null } };
-
-    if (user_id !== req.user.id) {
-      return next(
-        new ForbiddenError("You are forbidden from deleting this user."),
-      );
-    }
-
-    try {
-      await prisma.users.delete({
-        where: { id: user_id },
-        omit: { password: true },
-      });
-
-      payload.data.deleted_user_id = user_id;
-      res.json(payload);
-    } catch (error) {
-      const is_user_missing =
-        error.meta?.modelName === "users" &&
-        error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
-      if (is_user_missing) {
-        next(
-          new NotFoundError("The user you are deleting could not be found."),
-        );
-      } else {
-        next(error);
-      }
-    }
-  });
+app.route("/users/:user_id").get(get__user).put(put__user).delete(delete__user);
 
 app.use(missing_resource_response);
 
