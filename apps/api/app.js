@@ -212,7 +212,9 @@ app
         error.meta?.modelName === "blogs" &&
         error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
       if (is_blog_missing) {
-        next(new NotFoundError("Blog not found."));
+        next(
+          new NotFoundError("The blog you are deleting could not be found."),
+        );
       } else {
         next(error);
       }
