@@ -15,6 +15,7 @@ import {
   bad_request_handler,
   conflict_handler,
   expired_jwt_handler,
+  forbidden_handler,
   json_limit_handler,
   json_parse_fail_handler,
   jwt_handler,
@@ -426,6 +427,7 @@ app.use(not_found_handler);
 app.use(unauthorized_handler);
 app.use(bad_request_handler);
 app.use(conflict_handler);
+app.use(forbidden_handler);
 app.use(server_error_handler);
 
 app.listen(PORT, (error) => {
