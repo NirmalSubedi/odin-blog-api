@@ -1,3 +1,4 @@
+import { matchedData } from "express-validator";
 import { CREATED, MISSING_REQUIRED_DEPENDENCY_FAIL } from "../config.js";
 import { prisma, prisma_x } from "../db/prisma.js";
 import { NotFoundError } from "../errors/NotFoundError.js";
@@ -72,6 +73,37 @@ export const post__blog_comment = [
       }
 
       next(error);
+    }
+  },
+];
+
+export const put__blog_comment = [
+  auth_user,
+  check_comment,
+  reject_errors_for("comment update"),
+  async (req, res, next) => {
+    const { comment_id } = req.params;
+    const updated_blog_comment = matchedData(req);
+    const payload = { data: null };
+
+    try {
+      payload.data = await prisma.comments.update({
+        where: { id: Number(comment_id), reader_id: req.user.id },
+        data: { ...updated_blog_comment },
+      });
+
+      res.json(payload);
+    } catch (error) {
+      const is_comment_missing =
+        error.meta?.modelName === "comments" &&
+        error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
+      if (is_comment_missing) {
+        next(
+          new NotFoundError("The comment you are updating could not be found."),
+        );
+      } else {
+        next(error);
+      }
     }
   },
 ];

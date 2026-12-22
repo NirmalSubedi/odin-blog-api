@@ -21,6 +21,7 @@ import {
 import {
   get__blog_comments,
   post__blog_comment,
+  put__blog_comment,
 } from "./controllers/comments_controller.js";
 import {
   bad_request_handler,
@@ -78,38 +79,7 @@ app
 
 app
   .route("/comments/:comment_id")
-  .put(
-    auth_user,
-    check_comment,
-    reject_errors_for("comment update"),
-    async (req, res, next) => {
-      const { comment_id } = req.params;
-      const updated_blog_comment = matchedData(req);
-      const payload = { data: null };
-
-      try {
-        payload.data = await prisma.comments.update({
-          where: { id: Number(comment_id), reader_id: req.user.id },
-          data: { ...updated_blog_comment },
-        });
-
-        res.json(payload);
-      } catch (error) {
-        const is_comment_missing =
-          error.meta?.modelName === "comments" &&
-          error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
-        if (is_comment_missing) {
-          next(
-            new NotFoundError(
-              "The comment you are updating could not be found.",
-            ),
-          );
-        } else {
-          next(error);
-        }
-      }
-    },
-  )
+  .put(put__blog_comment)
   .delete(auth_user, async (req, res, next) => {
     const { comment_id } = req.params;
     const payload = { data: { deleted_comment_id: null } };
