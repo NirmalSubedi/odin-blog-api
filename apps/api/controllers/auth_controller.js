@@ -3,7 +3,11 @@ import jwt from "jsonwebtoken";
 import passport from "passport";
 import { ExtractJwt, Strategy as JwtStrategy } from "passport-jwt";
 import { Strategy as LocalStrategy } from "passport-local";
-import { JWT_EXPIRES_IN, JWT_SECRET } from "../config.js";
+import {
+  INTERNAL_SERVER_ERROR,
+  JWT_EXPIRES_IN,
+  JWT_SECRET,
+} from "../config.js";
 import { prisma } from "../db/prisma.js";
 import { JwtError } from "../errors/JwtError.js";
 import { JwtExpiredError } from "../errors/JwtExpiredError.js";
@@ -154,7 +158,9 @@ export const post__login = (req, res, next) => {
           );
         }
       } catch (error) {
-        res.json({ data: null, message: error.message });
+        res
+          .status(error.status_code ?? INTERNAL_SERVER_ERROR)
+          .json({ data: null, message: error.message });
       }
     },
   )(req, res, next);
