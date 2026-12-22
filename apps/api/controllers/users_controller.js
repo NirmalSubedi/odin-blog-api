@@ -1,5 +1,13 @@
+import { matchedData } from "express-validator";
+import { MISSING_REQUIRED_DEPENDENCY_FAIL } from "../config.js";
 import { prisma, prisma_x } from "../db/prisma.js";
+import { ForbiddenError } from "../errors/ForbiddenError.js";
 import { NotFoundError } from "../errors/NotFoundError.js";
+import { auth_user } from "./auth_controller.js";
+import {
+  check_updated_user,
+  reject_errors_for,
+} from "./validate_controller.js";
 
 export const get__users = async (req, res) => {
   const { take, skip, include_count } = req.query;
@@ -40,3 +48,39 @@ export const get__user = async (req, res, next) => {
 
   res.json(payload);
 };
+
+export const put__user = [
+  auth_user,
+  check_updated_user,
+  reject_errors_for("user update"),
+  async (req, res, next) => {
+    const { user_id } = req.params;
+    const updated_user = matchedData(req);
+
+    if (user_id !== req.user.id)
+      return next(
+        new ForbiddenError("You are forbidden from updating this user."),
+      );
+
+    try {
+      const data = await prisma.users.update({
+        where: { id: user_id },
+        data: { ...updated_user },
+        omit: { password: true },
+      });
+
+      res.json({ data });
+    } catch (error) {
+      const is_user_missing =
+        error.meta?.modelName === "users" &&
+        error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
+      if (is_user_missing) {
+        next(
+          new NotFoundError("The user you are updating could not be found."),
+        );
+      } else {
+        next(error);
+      }
+    }
+  },
+];

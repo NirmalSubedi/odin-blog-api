@@ -40,7 +40,11 @@ import {
   assess_privacy,
   missing_resource_response,
 } from "./controllers/global_controller.js";
-import { get__user, get__users } from "./controllers/users_controller.js";
+import {
+  get__user,
+  get__users,
+  put__user,
+} from "./controllers/users_controller.js";
 import {
   check_comment,
   check_login,
@@ -86,41 +90,7 @@ app
 app
   .route("/users/:user_id")
   .get(get__user)
-  .put(
-    auth_user,
-    check_updated_user,
-    reject_errors_for("user update"),
-    async (req, res, next) => {
-      const { user_id } = req.params;
-      const updated_user = matchedData(req);
-
-      if (user_id !== req.user.id)
-        return next(
-          new ForbiddenError("You are forbidden from updating this user."),
-        );
-
-      try {
-        const data = await prisma.users.update({
-          where: { id: user_id },
-          data: { ...updated_user },
-          omit: { password: true },
-        });
-
-        res.json({ data });
-      } catch (error) {
-        const is_user_missing =
-          error.meta?.modelName === "users" &&
-          error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
-        if (is_user_missing) {
-          next(
-            new NotFoundError("The user you are updating could not be found."),
-          );
-        } else {
-          next(error);
-        }
-      }
-    },
-  )
+  .put(put__user)
   .delete(auth_user, async (req, res, next) => {
     const { user_id } = req.params;
     const payload = { data: { deleted_user_id: null } };
