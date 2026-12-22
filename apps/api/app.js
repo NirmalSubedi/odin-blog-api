@@ -40,7 +40,7 @@ import {
   assess_privacy,
   missing_resource_response,
 } from "./controllers/global_controller.js";
-import { get__users } from "./controllers/users_controller.js";
+import { get__user, get__users } from "./controllers/users_controller.js";
 import {
   check_comment,
   check_login,
@@ -85,24 +85,7 @@ app
 
 app
   .route("/users/:user_id")
-  .get(async (req, res, next) => {
-    const { user_id } = req.params;
-    const payload = { data: null };
-
-    payload.data = await prisma.users.findFirst({
-      where: { id: user_id },
-      omit: { password: true },
-    });
-
-    const is_user_missing = !payload.data;
-    if (is_user_missing) {
-      return next(
-        new NotFoundError("The user you are looking for could not be found."),
-      );
-    }
-
-    res.json(payload);
-  })
+  .get(get__user)
   .put(
     auth_user,
     check_updated_user,
