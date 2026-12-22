@@ -15,6 +15,7 @@ import {
   get__blog,
   get__blogs,
   post__blogs,
+  put__blog,
 } from "./controllers/blogs_controller.js";
 import {
   bad_request_handler,
@@ -66,41 +67,7 @@ app.route("/blogs").get(get__blogs).post(post__blogs);
 app
   .route("/blogs/:blog_id")
   .get(get__blog)
-  .put(
-    auth_user,
-    check_updated_blog,
-    reject_errors_for("blog update"),
-    async (req, res, next) => {
-      const updated_blog = matchedData(req);
-      const { blog_id } = req.params;
-      const { post_blog } = req.query;
-      const payload = { data: null };
-
-      try {
-        payload.data = await prisma.blogs.update({
-          where: { id: Number(blog_id), author_id: req.user.id },
-          data: {
-            ...updated_blog,
-            edited_at: new Date(),
-            posted_at: post_blog === "true" ? new Date() : null,
-          },
-        });
-
-        res.json(payload);
-      } catch (error) {
-        const is_blog_missing =
-          error.meta?.modelName === "blogs" &&
-          error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
-        if (is_blog_missing) {
-          next(
-            new NotFoundError("The blog you are updating could not be found."),
-          );
-        } else {
-          next(error);
-        }
-      }
-    },
-  )
+  .put(put__blog)
   .delete(auth_user, async (req, res, next) => {
     const { blog_id } = req.params;
     const payload = { data: { deleted_blog_id: null } };

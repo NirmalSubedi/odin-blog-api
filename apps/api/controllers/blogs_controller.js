@@ -1,10 +1,14 @@
 import { matchedData } from "express-validator";
-import { CREATED } from "../config.js";
+import { CREATED, MISSING_REQUIRED_DEPENDENCY_FAIL } from "../config.js";
 import { prisma, prisma_x } from "../db/prisma.js";
 import { NotFoundError } from "../errors/NotFoundError.js";
 import { auth_user } from "./auth_controller.js";
 import { assess_privacy } from "./global_controller.js";
-import { check_new_blog, reject_errors_for } from "./validate_controller.js";
+import {
+  check_new_blog,
+  check_updated_blog,
+  reject_errors_for,
+} from "./validate_controller.js";
 
 export const get__blogs = [
   assess_privacy,
@@ -81,5 +85,41 @@ export const get__blog = [
     }
 
     res.json(payload);
+  },
+];
+
+export const put__blog = [
+  auth_user,
+  check_updated_blog,
+  reject_errors_for("blog update"),
+  async (req, res, next) => {
+    const updated_blog = matchedData(req);
+    const { blog_id } = req.params;
+    const { post_blog } = req.query;
+    const payload = { data: null };
+
+    try {
+      payload.data = await prisma.blogs.update({
+        where: { id: Number(blog_id), author_id: req.user.id },
+        data: {
+          ...updated_blog,
+          edited_at: new Date(),
+          posted_at: post_blog === "true" ? new Date() : null,
+        },
+      });
+
+      res.json(payload);
+    } catch (error) {
+      const is_blog_missing =
+        error.meta?.modelName === "blogs" &&
+        error.code === MISSING_REQUIRED_DEPENDENCY_FAIL;
+      if (is_blog_missing) {
+        next(
+          new NotFoundError("The blog you are updating could not be found."),
+        );
+      } else {
+        next(error);
+      }
+    }
   },
 ];
