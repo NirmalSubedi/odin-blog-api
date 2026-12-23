@@ -96,8 +96,8 @@ export const check_new_blog = [
 ];
 
 export const check_updated_blog = [
-  get_blog_title_field_chain().optional(),
-  get_blog_content_field_chain().optional(),
+  get_blog_title_field_chain().optional({ values: "falsy" }),
+  get_blog_content_field_chain().optional({ values: "falsy" }),
 ];
 
 export const check_comment = [
@@ -152,14 +152,14 @@ export const check_login = [
 
 export const check_updated_user = [
   body("name")
-    .optional()
+    .optional({ values: "falsy" })
     .trim()
     .notEmpty()
     .withMessage(`Name ${empty_error}`)
     .isLength({ max: USER_NAME_MAX_LENGTH })
     .withMessage(warn_max_msg("Name", USER_NAME_MAX_LENGTH)),
   body("bio")
-    .optional()
+    .optional({ values: "falsy" })
     .trim()
     .notEmpty()
     .withMessage(`Bio ${empty_error}`)
