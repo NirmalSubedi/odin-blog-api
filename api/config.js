@@ -1,6 +1,6 @@
 // Environment variables
 try {
-  process.loadEnvFile(".env");
+  process.loadEnvFile(".env.dev");
 } catch {}
 
 export const PORT = process.env.PORT || 3000;
