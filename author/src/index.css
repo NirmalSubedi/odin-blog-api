@@ -1,0 +1,23 @@
+:root {
+  --text: #6b6375;
+  --bg: #fff;
+
+  color-scheme: dark light;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --text: #9ca3af;
+    --bg: #16171d;
+  }
+}
+
+body {
+  margin: 0;
+}
