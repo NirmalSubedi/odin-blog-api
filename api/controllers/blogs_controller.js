@@ -97,13 +97,14 @@ export const put__blog = [
     const { blog_id } = req.params;
     const { post_blog } = req.query;
     const payload = { data: null };
+    const has_blog_update_data = Object.values(updated_blog).length > 0;
 
     try {
       payload.data = await prisma.blogs.update({
         where: { id: Number(blog_id), author_id: req.user.id },
         data: {
           ...updated_blog,
-          edited_at: new Date(),
+          ...(has_blog_update_data ? { edited_at: new Date() } : {}),
           posted_at: post_blog === "true" ? new Date() : null,
         },
       });
