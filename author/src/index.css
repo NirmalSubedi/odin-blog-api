@@ -1,6 +1,6 @@
 :root {
-  --text: #6b6375;
-  --bg: #fff;
+  --text: #eee;
+  --bg: #111;
 
   color-scheme: dark light;
   color: var(--text);
@@ -13,8 +13,8 @@
 
 @media (prefers-color-scheme: light) {
   :root {
-    --text: #9ca3af;
-    --bg: #16171d;
+    --text: #111;
+    --bg: #fff;
   }
 }
 
